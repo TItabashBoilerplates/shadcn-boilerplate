@@ -1,5 +1,5 @@
 // Cloudflare Workers の運用コマンド（devenv の dev-cloudflare / deploy-cloudflare 等が呼ぶ）。
-// Node 24 の型除去でそのまま実行する: node cloudflare/scripts/worker.ts <command> <worker>
+// Node の型除去でそのまま実行する: node cloudflare/scripts/worker.ts <command> <worker>
 //
 // cf CLI だけでは埋まらない 1 点を補う: `cf d1 migrations apply` は D1 の id しか受け付けず、
 // `cf deploy` が自動作成した D1 の id は config に書き戻されない。そこで D1 は「名前」で管理し、

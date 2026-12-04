@@ -76,7 +76,7 @@ $ARGUMENTS が指定された場合、まず以下を確認する:
 | Auth (Alternative) | Better Auth | `.claude/skills/Better Auth Best Practices/` |
 | Backend | FastAPI (Python) | `.claude/rules/backend-py.md` |
 | Edge Functions | Deno, Supabase Edge Functions | `.claude/rules/edge-functions.md` |
-| UI Testing | Storybook 10 | `.claude/skills/storybook/`, `.claude/rules/ui-testing.md` |
+| UI Testing | Storybook 11 | `.claude/skills/storybook/`, `.claude/rules/ui-testing.md` |
 | Unit Testing | Vitest (Frontend), pytest (Backend) | `.claude/rules/tdd.md` |
 | RLS Testing | pgTAP (`supabase test db`) | `.claude/skills/pgtap/` |
 

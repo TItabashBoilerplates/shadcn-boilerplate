@@ -5,7 +5,7 @@ description: Storybook（Web の shadcn/ui と Mobile の gluestack-ui + NativeW
 
 # Storybook スキル
 
-このプロジェクトは **Storybook 10 + Vite** をローカルプロセスで実行し、packages と apps の UI コンポーネントを一元管理しています。
+このプロジェクトは **Storybook 11 + Vite** をローカルプロセスで実行し、packages と apps の UI コンポーネントを一元管理しています。
 
 ## 構成
 
@@ -244,13 +244,13 @@ const meta = {
 };
 ```
 
-## Storybook 10 のお作法（MANDATORY）
+## Storybook 11 のお作法（MANDATORY）
 
 ### インポートパターン
 
-**CRITICAL**: Storybook 10 では `storybook/*` からインポートする。`@storybook/*` は非推奨。
+**CRITICAL**: Storybook 11 では `storybook/*` からインポートする。`@storybook/*` は非推奨。
 
-| 用途                 | Storybook 10          | 旧（非推奨）              |
+| 用途                 | Storybook 11          | 旧（非推奨）              |
 | -------------------- | --------------------- | ------------------------- |
 | テストユーティリティ | `storybook/test`      | `@storybook/test`         |
 | React ユーティリティ | `storybook/react`     | `@storybook/react`（一部）|
@@ -716,10 +716,10 @@ export const createNavigation = () => ({
 
 ### アクションのスパイ（fn）
 
-**Storybook 10 では `storybook/test` からインポート**:
+**Storybook 11 では `storybook/test` からインポート**:
 
 ```typescript
-// ✅ GOOD: Storybook 10 推奨
+// ✅ GOOD: Storybook 11 推奨
 import { fn } from "storybook/test";
 
 export const Example: Story = {
@@ -1004,7 +1004,7 @@ export const MobileView: Story = { ... }  // これは不要
 
 新しい Story を追加する前に確認:
 
-### Storybook 10 準拠（CRITICAL）
+### Storybook 11 準拠（CRITICAL）
 
 - [ ] `fn()` は `storybook/test` からインポート（`import { fn } from "storybook/test"`）
 - [ ] `@storybook/test` は使用していない（非推奨）

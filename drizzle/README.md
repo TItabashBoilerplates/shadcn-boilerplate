@@ -19,7 +19,7 @@ This project uses **Drizzle ORM** for declarative schema management with the fol
 - **Migration Toolkit**: drizzle-kit 0.31.10 (v3 folder format)
 - **Schema Validation**: drizzle-zod 0.8.3 (re-exported via `@workspace/db-schema`)
 - **Database**: PostgreSQL (via Supabase)
-- **Driver**: postgres 3.4.7
+- **Driver**: postgres 4.2（postgres.js）
 - **Package Manager**: Bun
 - **Code Quality**: Vite+（`vp lint` = Oxlint / `vp fmt` = Oxfmt。設定はリポジトリ直下の `.oxlintrc.json` / `.oxfmtrc.json`）
 

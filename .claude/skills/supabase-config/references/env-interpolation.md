@@ -139,16 +139,16 @@ Supabase Branching を使う場合、`supabase/.env.keys` を `supabase secrets 
 
 ```bash
 # 単一
-supabase secrets set STRIPE_SECRET_KEY=sk_live_xxx --project-ref $REF
+supabase secrets set STRIPE_SECRET_KEY=sk_live_xxx --remote=$REF --yes
 
 # env-file（複数）
-supabase secrets set --env-file env/.env.secrets --project-ref $REF
+supabase secrets set --env-file env/.env.secrets --remote=$REF --yes
 
 # 確認
-supabase secrets list --project-ref $REF
+supabase secrets list --remote=$REF
 
 # 削除
-supabase secrets unset STRIPE_SECRET_KEY --project-ref $REF
+supabase secrets unset STRIPE_SECRET_KEY --remote=$REF --yes
 ```
 
 ### 既定で利用可能な Secret（Edge Functions 内）

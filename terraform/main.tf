@@ -59,7 +59,7 @@ module "github" {
 # Supabase のサービス設定（Auth / API / Storage / メールテンプレート）と
 # Edge Functions / Storage buckets は **config.toml が single source of truth** なので
 # ここでは扱わない。Terraform は project と branch だけを作り、その ref を
-# `supabase config push --project-ref` 等に渡す入力として output する。
+# `supabase config push --remote=<ref>` 等に渡す入力として output する。
 module "supabase" {
   source = "./modules/supabase"
 

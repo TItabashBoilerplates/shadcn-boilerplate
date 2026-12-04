@@ -22,14 +22,14 @@ let
     "cloudflare/workers/*/tsconfig.json" "cloudflare/scripts/**/*.ts" "cloudflare/scripts/tsconfig.json"
     "cloudflare/vite.config.ts"
   ];
-  # Bun 1.4.4 fixes CVE-2026-111497 and GHSA-cf8x-9m69-3gg3.
+  # Bun 1.4.5 is a security release (lsquic / c-ares / SQLite / llhttp / BoringSSL).
   # SHA-256 digests from the official GitHub release assets.
-  bunVersion = "1.4.4";
+  bunVersion = "1.4.5";
   bunDist = {
-    "aarch64-darwin" = { platform = "darwin-aarch64"; hash = "c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510"; };
-    "x86_64-darwin" = { platform = "darwin-x64-baseline"; hash = "d4a155adfbfd09155eb3ba05c9e3a544f39297d7a68616d3c7759f67ab5c47dc"; };
-    "aarch64-linux" = { platform = "linux-aarch64"; hash = "baa6bb36f51d6e58561e02bbea825038a9df454f673d6d776e8bbf86f8c7850e"; };
-    "x86_64-linux" = { platform = "linux-x64-baseline"; hash = "e0446eb55995772eb9894bebae9a6be368d985a8b9271ee124486f9946eedd76"; };
+    "aarch64-darwin" = { platform = "darwin-aarch64"; hash = "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"; };
+    "x86_64-darwin" = { platform = "darwin-x64-baseline"; hash = "fb0121739a7e80e7511b6bfe4d2116422b48ba18a013acadef0c425348e95891"; };
+    "aarch64-linux" = { platform = "linux-aarch64"; hash = "18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"; };
+    "x86_64-linux" = { platform = "linux-x64-baseline"; hash = "dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"; };
   };
   bunRuntime = pkgs.bun.overrideAttrs (old:
     let dist = bunDist.${pkgs.stdenv.hostPlatform.system};
@@ -46,14 +46,14 @@ let
       };
     });
 
-  # Official security release while nixpkgs still provides Node 24.21.0.
-  # Checksums: https://nodejs.org/dist/v24.22.1/SHASUMS256.txt
-  nodeVersion = "24.22.1";
+  # Node 26 (Active LTS since 2026-10-28), official binary pinned to the latest patch.
+  # Checksums: https://nodejs.org/dist/v26.14.0/SHASUMS256.txt
+  nodeVersion = "26.14.0";
   nodeDist = {
-    "aarch64-darwin" = { platform = "darwin-arm64"; hash = "654ba79de6155647e22321932b45f2a1ccb705976cc337c9b8e278beb085a628"; };
-    "x86_64-darwin" = { platform = "darwin-x64"; hash = "65e450f90a6eaacd5000f611861c4ce65fadc87f813795dc4ed0c0e5f2fca2d4"; };
-    "aarch64-linux" = { platform = "linux-arm64"; hash = "dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e"; };
-    "x86_64-linux" = { platform = "linux-x64"; hash = "6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6"; };
+    "aarch64-darwin" = { platform = "darwin-arm64"; hash = "57b68150e469154b550b3c7cc37311c53daeeb8517641d601e40c53e4c8ce26a"; };
+    "x86_64-darwin" = { platform = "darwin-x64"; hash = "01aaf60d9c3b1c31f455775aa9d5412505b1de6298e50ce1d5d9adb3f2076b1a"; };
+    "aarch64-linux" = { platform = "linux-arm64"; hash = "99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b"; };
+    "x86_64-linux" = { platform = "linux-x64"; hash = "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"; };
   };
   nodeRuntime =
     let dist = nodeDist.${pkgs.stdenv.hostPlatform.system};
@@ -74,7 +74,7 @@ let
         runHook postInstall
       '';
       meta = {
-        description = "Node.js official security release (CVE-2026-111497)";
+        description = "Node.js official binary (Active LTS)";
         homepage = "https://nodejs.org";
         license = lib.licenses.mit;
         mainProgram = "node";
@@ -96,13 +96,13 @@ let
   # バージョンを上げるときは:
   #   curl -sS https://releases.hashicorp.com/terraform/<V>/terraform_<V>_SHA256SUMS
   #   で hex を取り、SRI（sha256-<base64>）に変換して下表を差し替える。
-  terraformVersion = "1.16.5";
+  terraformVersion = "1.17.3";
 
   terraformDist = {
-    "x86_64-linux" = { platform = "linux_amd64"; hash = "sha256-K8L8//AzJlyeAsoDUfAXlOsSL2KpsqSaMpS55J6qteQ="; };
-    "aarch64-linux" = { platform = "linux_arm64"; hash = "sha256-YaULAEhe5IEM8gWB7wgPxU001mbhdcWNmhBQHGXBzN4="; };
-    "x86_64-darwin" = { platform = "darwin_amd64"; hash = "sha256-mAkVjkgc8tOoQz5ZF585e47bUXI5dxG9mPa7Mu3K9Ts="; };
-    "aarch64-darwin" = { platform = "darwin_arm64"; hash = "sha256-7N72XiQZPWJ/J8ObrtoxKV8IyTjYo9R2T0QvuRbUt9w="; };
+    "x86_64-linux" = { platform = "linux_amd64"; hash = "sha256-wCDaPiuearFIQRkDS/5CM6orFmn8EOJFXt3tAgzNBRA="; };
+    "aarch64-linux" = { platform = "linux_arm64"; hash = "sha256-93bHm/2KucLd7zaiosJ7i0T5zQq1b35s4eOeWISphds="; };
+    "x86_64-darwin" = { platform = "darwin_amd64"; hash = "sha256-9dxBX/k2iwhW88l8kBkb9HFfn5z8vW6cmSZRXNH58sQ="; };
+    "aarch64-darwin" = { platform = "darwin_arm64"; hash = "sha256-HsgYaU9JBaAW802vEx6m6KBY0cj7Ax7KO2OhnR8i0YQ="; };
   };
 
   terraformCli =
@@ -135,6 +135,50 @@ let
         # devenv.yaml で `nixpkgs.allowUnfree: true` 済み（キー名は camelCase。理由は devenv.yaml）。
         license = lib.licenses.bsl11;
         mainProgram = "terraform";
+      };
+    };
+
+  # ===== Supabase CLI（公式配布バイナリ）=====
+  #
+  # nixpkgs の `supabase-cli` は 2.x のまま（3.x 未収録）なので、GitHub Releases の公式 tarball を
+  # そのまま取り込む。ローカルと CI（.github/workflows/*.yml は devenv 経由）で同じ版を使う。
+  # v3 の要点（docs: https://supabase.com/docs/guides/local-development/cli/migrating-to-v3）:
+  #   - 既定の対象はローカル。`--local` は不要（非推奨）。リモートは `--remote` / `--remote=<ref>`
+  #   - ホスト側を変更するコマンドは非対話で `--yes` が必須（無いと HostedMutationConsentRequiredError）
+  #
+  # バージョンを上げるときは GitHub Releases の asset digest（sha256）を取り、SRI に変換して差し替える:
+  #   gh api repos/supabase/cli/releases/tags/v<V> --jq '.assets[] | "\(.name) \(.digest)"'
+  supabaseVersion = "3.5.0";
+  supabaseDist = {
+    "x86_64-linux" = { platform = "linux_amd64"; hash = "sha256-veJsdLNoqPVk6TH9IJTBVJQF7WLgR+QiOOuOOKn6hpw="; };
+    "aarch64-linux" = { platform = "linux_arm64"; hash = "sha256-0vnf88fyb5D4ht9OpdnD20mpaVpN+aQ8NYJULIxRh7g="; };
+    "x86_64-darwin" = { platform = "darwin_amd64"; hash = "sha256-EjnAD9uqtVfgnUOYBklMcTROQtDBzKJmTQ512dmniBs="; };
+    "aarch64-darwin" = { platform = "darwin_arm64"; hash = "sha256-yyo2QNSWwgrTdrSnuucJwijvItlb1oYMnCUPDdNbooI="; };
+  };
+
+  supabaseCli =
+    let
+      dist = supabaseDist.${pkgs.stdenv.hostPlatform.system}
+        or (throw "supabase-cli: 未対応の platform ${pkgs.stdenv.hostPlatform.system}（devenv.nix の supabaseDist に追加してください）");
+    in
+    pkgs.stdenvNoCC.mkDerivation {
+      pname = "supabase-cli";
+      version = supabaseVersion;
+      src = pkgs.fetchurl {
+        url = "https://github.com/supabase/cli/releases/download/v${supabaseVersion}/supabase_${supabaseVersion}_${dist.platform}.tar.gz";
+        inherit (dist) hash;
+      };
+      sourceRoot = ".";
+      installPhase = ''
+        runHook preInstall
+        install -Dm755 supabase "$out/bin/supabase"
+        runHook postInstall
+      '';
+      meta = {
+        description = "Supabase CLI (official prebuilt binary)";
+        homepage = "https://github.com/supabase/cli";
+        license = lib.licenses.mit;
+        mainProgram = "supabase";
       };
     };
 
@@ -356,7 +400,7 @@ in
     pkgs.libvpx
   ] ++ lib.optionals (!config.container.isBuilding) [
     # 開発専用ツール（コンテナビルド時は除外）
-    pkgs.supabase-cli
+    supabaseCli
     pkgs.ni
     pkgs.maestro
     # Doppler CLI（シークレット管理）。secrets の単一ソース化に向けた下準備。
@@ -395,10 +439,10 @@ in
 
   languages.javascript = {
     enable = true;
-    # CVE-2026-111497 (Node2Shell) and the October 2026 security release.
+    # CVE-2026-111497 (Node2Shell): fixed in 26.12.0 on the Node 26 line.
     # Fail evaluation if the runtime pin drops below the security baseline.
-    package = assert lib.assertMsg (lib.versionAtLeast nodeRuntime.version "24.22.1")
-      "Node.js >=24.22.1 required (CVE-2026-111497)";
+    package = assert lib.assertMsg (lib.versionAtLeast nodeRuntime.version "26.12.0")
+      "Node.js >=26.12.0 required (CVE-2026-111497)";
       nodeRuntime;
     bun.enable = true;
     bun.package = bunRuntime;
@@ -655,7 +699,9 @@ in
     # > 解像度から端末クラスを推定する）などの取り違えが起きるため、App Store Connect /
     # > Play の API を直接叩く実装（`scripts/mobile/store.sh`）に置き換えた。
     store-listing.module = {
-      packages = [ pkgs.chromium pkgs.imagemagick ];
+      # nixpkgs の chromium は Linux 専用（darwin では評価時に拒否され profile 自体に入れない）。
+      # macOS は手元の Chrome を PLAYWRIGHT_CHROMIUM_PATH で渡す（scripts/storybook/harness.mjs）。
+      packages = [ pkgs.imagemagick ] ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.chromium ];
     };
 
     android-emulator = {
@@ -925,8 +971,8 @@ in
     "supabase:start" = {
       exec = ''
         echo "🚀 Starting Supabase (Docker)..."
-        supabase start --yes
-        supabase seed buckets --local --yes || true
+        supabase start
+        supabase seed buckets || true
       '';
       # backend process が起動する前に Supabase が ready であることを保証する。
       before = [ "devenv:processes:backend" ];
@@ -1032,7 +1078,7 @@ in
       exec = ''
         set -euo pipefail
         mkdir -p "$DEVENV_ROOT/frontend/packages/types"
-        supabase gen types typescript --local > "$DEVENV_ROOT/frontend/packages/types/schema.ts"
+        supabase gen types typescript > "$DEVENV_ROOT/frontend/packages/types/schema.ts"
         echo "🔧 Copying Drizzle schema to @workspace/db-schema..."
         rm -rf "$DEVENV_ROOT/frontend/packages/db-schema/src/schema"
         mkdir -p "$DEVENV_ROOT/frontend/packages/db-schema/src/schema"
@@ -1049,7 +1095,7 @@ in
       exec = ''
         set -euo pipefail
         mkdir -p "$DEVENV_ROOT/supabase/functions/shared/types/supabase"
-        supabase gen types typescript --local \
+        supabase gen types typescript \
           > "$DEVENV_ROOT/supabase/functions/shared/types/supabase/schema.ts"
         rm -rf "$DEVENV_ROOT/supabase/functions/shared/drizzle"
         mkdir -p "$DEVENV_ROOT/supabase/functions/shared/drizzle"
@@ -1078,9 +1124,9 @@ in
       exec = ''
         cd "$DEVENV_ROOT"
         if [ "$ENV" = "local" ] || [ -z "''${ENV:-}" ]; then
-          supabase seed buckets --local
+          supabase seed buckets
         else
-          supabase seed buckets --linked
+          supabase seed buckets --remote --yes
         fi
       '';
       after = [ "supabase:start" ];
@@ -1353,7 +1399,7 @@ in
     # ci-check がローカルで恒常的に落ちていた:
     #
     #   1. **process phase**: `supabase:start` → `after` の `model:frontend` が走り、
-    #      `supabase gen types typescript --local` で **auto-generated な schema.ts を上書き**する。
+    #      `supabase gen types typescript`（ローカル）で **auto-generated な schema.ts を上書き**する。
     #      ローカル DB が未マイグレーションだと public.Tables が空になり、
     #      `Tables<'users'>` 等が型エラーになる（生成物が壊れる破壊的副作用）。
     #   2. **devenv:git-hooks:run (prek)**: verify task と **並行実行**されるため、
@@ -2127,7 +2173,7 @@ in
     "test-backend-py" = { exec = ''cd "$DEVENV_ROOT/backend-py" && uv run --all-packages pytest "$@"''; description = "pytest-xdist (backend-py workspace)"; };
     # pgTAP。Supabase 公式の CI 手順（supabase db start → supabase test db）と同じもの。
     # Refs: https://supabase.com/docs/guides/deployment/ci/testing
-    "test-db"         = { exec = ''supabase test db --local''; description = "pgTAP DB tests"; };
+    "test-db"         = { exec = ''supabase test db''; description = "pgTAP DB tests"; };
     # Edge Functions の Deno テスト。公式の functions-tests ワークフローが
     # `deno test --allow-all` を回すのと同じ位置づけ。
     # Refs: https://supabase.com/docs/guides/deployment/ci/testing

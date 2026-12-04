@@ -21,11 +21,11 @@
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "drizzle-seed": "^0.3.1",
-    "postgres": "^3.4.9"
+    "postgres": "^4.2.0"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.3",
-    "bun-types": "^1.4.3",
+    "@types/bun": "^1.4.5",
+    "bun-types": "^1.4.5",
     "drizzle-kit": "^0.31.11",
     "vite-plus": "1.9.0"
   },

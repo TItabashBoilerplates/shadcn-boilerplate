@@ -132,7 +132,7 @@ dotenvx run -f env/backend/.env.stg -- supabase config push
 
 ---
 
-## 5. `--project-ref` 指定を忘れて別プロジェクトに push
+## 5. 対象プロジェクト（`--remote=<ref>`）の指定を忘れて別プロジェクトに push
 
 ### 症状
 
@@ -185,7 +185,7 @@ shadow_port = 54330
 [studio]
 port = 54333
 
-[inbucket]
+[local_smtp]
 port = 54334
 ```
 
@@ -217,17 +217,17 @@ port = 54334
 
 ### 原因
 
-- `supabase secrets set` を `--project-ref` 指定なしで実行し、リンク先プロジェクトに入れたが、想定と違う環境
+- `supabase secrets set` を `--remote=<ref>` 指定なしで実行し、リンク先プロジェクトに入れたが、想定と違う環境
 - `config.toml` の `env()` に書いたつもりが、Function 内から読めない（`env()` は `config.toml` 内の参照用で、Function Runtime には渡らない）
 
 ### 対処
 
 ```bash
 # ✅ Function Runtime に渡す Secret は supabase secrets
-supabase secrets set STRIPE_SECRET_KEY=sk_live_xxx --project-ref $REF
+supabase secrets set STRIPE_SECRET_KEY=sk_live_xxx --remote=$REF --yes
 
 # 確認
-supabase secrets list --project-ref $REF
+supabase secrets list --remote=$REF
 ```
 
 Function 側:
@@ -284,7 +284,7 @@ project_id = "abcdefghij1234567890"
 
 ### 原因
 
-- `[inbucket] enabled = false` になっている
+- `[local_smtp] enabled = false` になっている
 - `smtp_port` がコメントアウトされている
 - Docker コンテナがクラッシュ
 

@@ -23,7 +23,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@types/react": "~19.3.0",
+    "@types/react": "~19.3.3",
     "@workspace/tsc": "workspace:*",
     "react": "19.3.1"
   },

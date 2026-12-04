@@ -53,7 +53,7 @@ jobs:
 
       - name: DB schema drift
         run: |
-          supabase db diff --linked --schema public --file /tmp/drift.sql || true
+          supabase db diff --remote --schema public --file /tmp/drift.sql || true
           if [ -s /tmp/drift.sql ]; then
             echo "::error::DB schema drift detected in ${{ matrix.env }}"
             cat /tmp/drift.sql

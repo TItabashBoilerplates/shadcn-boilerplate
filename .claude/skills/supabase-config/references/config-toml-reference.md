@@ -1,6 +1,6 @@
 # config.toml 完全リファレンス
 
-Supabase CLI v2 系の公式テンプレートに基づく `supabase/config.toml` の全セクション・全キー。デフォルト値と用途を明記する。
+Supabase CLI v3 系の公式テンプレートに基づく `supabase/config.toml` の全セクション・全キー。デフォルト値と用途を明記する。
 
 > ソース: [supabase/cli/pkg/config/templates/config.toml](https://github.com/supabase/cli/blob/develop/pkg/config/templates/config.toml)
 
@@ -103,7 +103,7 @@ PostgreSQL 本体。
 
 ---
 
-## `[inbucket]`
+## `[local_smtp]`（v2 の `[inbucket]`。v3 では旧名だと起動しない）
 
 ローカル用メールテストサーバ。
 
@@ -158,7 +158,7 @@ PostgreSQL 本体。
 
 ### `[storage.buckets.<name>]`
 
-宣言的 Bucket 定義。`supabase seed buckets --linked` / `--local` で同期。
+宣言的 Bucket 定義。`supabase seed buckets --remote --yes`（リモート）/ `supabase seed buckets`（ローカル。既定）で同期。
 
 | キー | 型 | デフォルト | 説明 |
 |------|----|-----------|------|

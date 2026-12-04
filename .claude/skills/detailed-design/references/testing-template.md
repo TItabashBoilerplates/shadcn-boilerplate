@@ -7,7 +7,7 @@
   必須参照:
   - .claude/rules/tdd.md - TDD 必須ポリシー
   - .claude/rules/ui-testing.md - UI テスト方針
-  - .claude/skills/storybook/SKILL.md - Storybook 10
+  - .claude/skills/storybook/SKILL.md - Storybook 11
   - .claude/skills/pgtap/ - RLS・DB 層テスト（pgTAP + `supabase test db`）
   - .claude/skills/python-testing/ - Python 単体テスト
   - .claude/skills/maestro/ - E2E テスト
@@ -25,7 +25,7 @@
 
 | 対象 | テスト手法 | ツール | TDD |
 |------|-----------|--------|:---:|
-| UI コンポーネント | Storybook | Storybook 10 | - |
+| UI コンポーネント | Storybook | Storybook 11 | - |
 | ビジネスロジック (Frontend) | 単体テスト | Vitest | 必須 |
 | API フック (Frontend) | 単体テスト | Vitest | 必須 |
 | RLS ポリシー / DB 関数 / 制約 | DB 層テスト | pgTAP (`supabase test db`) | 必須 |

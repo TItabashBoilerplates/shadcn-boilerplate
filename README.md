@@ -145,7 +145,7 @@ By adopting these environments, we can ensure efficient development and maintain
 
 | ツール | 用途 |
 |--------|------|
-| Node.js 24 | Frontend, Drizzle |
+| Node.js 26 | Frontend, Drizzle |
 | Python 3.14 | Backend |
 | Deno | Edge Functions |
 | Bun | Frontend パッケージ管理 |

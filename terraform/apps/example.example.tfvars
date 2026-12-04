@@ -33,7 +33,7 @@ supabase_instance_size   = "micro"
 
 # ⚠️ Auth / API / Storage / メールテンプレート / Edge Functions / Storage buckets は
 #    supabase/config.toml が single source of truth（.claude/rules/supabase-config.md）。
-#    Terraform では指定しない。反映は `supabase config push --project-ref <ref>` /
+#    Terraform では指定しない。反映は `supabase config push --remote=<ref> --yes` /
 #    `devenv tasks run deploy:functions` / `supabase seed buckets` が担う。
 #    対象の ref は `tf-output <app>` の supabase_env_refs で取得できる。
 

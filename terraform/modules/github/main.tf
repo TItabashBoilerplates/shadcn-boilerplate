@@ -86,7 +86,7 @@ resource "github_repository_environment_deployment_policy" "this" {
 # デプロイ先の特定情報（Actions variable）
 #
 # `.github/workflows/deploy-supabase.yml` が `vars.SUPABASE_PROJECT_REF` を読んで
-# `supabase config push --project-ref` / `functions deploy --project-ref` の対象を決める。
+# `supabase config push --remote=<ref>` / `functions deploy --remote=<ref>` の対象を決める。
 # これが無いと「terraform apply でインフラは出来たが、push しても Supabase に届かない」
 # という状態になる（= 継続デプロイの輪から Supabase だけが外れる）。
 #

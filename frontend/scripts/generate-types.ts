@@ -57,7 +57,7 @@ try {
     // Supabase が起動している場合は型を生成
     console.log('Using workdir', projectRoot)
     $.cwd(projectRoot)
-    await $`supabase gen types typescript --local > ${outputPath}`
+    await $`supabase gen types typescript > ${outputPath}`
     console.log('✅ Type generation complete!')
   } else if (hasValidSchema()) {
     // Supabase が起動していないが、既存の有効な型定義がある場合はスキップ

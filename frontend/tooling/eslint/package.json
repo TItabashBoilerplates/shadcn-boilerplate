@@ -8,6 +8,6 @@
     "./oxlint": "./oxlint.js"
   },
   "dependencies": {
-    "eslint-plugin-boundaries": "^7.4.2"
+    "eslint-plugin-boundaries": "^7.4.5"
   }
 }

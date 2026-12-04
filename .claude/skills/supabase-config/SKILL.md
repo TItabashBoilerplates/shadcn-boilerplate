@@ -7,7 +7,13 @@ description: Supabase Config as Code（`supabase/config.toml`）をプロダク�
 
 **前提: Supabase の設定（Auth, API, Storage, Functions, Realtime, SMTP, OAuth, Hooks）は Dashboard で手動変更しない。すべて `supabase/config.toml` に集約し、Git で管理し、CI から `supabase config push` で反映する。**
 
-Dashboard 手動変更は **レビュー不能・再現不能・Drift の温床** であり、CI/CD の根幹を壊す。このスキルは Supabase CLI v2 系公式ドキュメント + 公式テンプレート + 本プロジェクトの `scripts/supabase/` 実装に基づく完全ガイドを、トピック別の `references/` に分割して提供する。
+Dashboard 手動変更は **レビュー不能・再現不能・Drift の温床** であり、CI/CD の根幹を壊す。このスキルは Supabase CLI v3 系公式ドキュメント + 公式テンプレート + 本プロジェクトの `scripts/supabase/` 実装に基づく完全ガイドを、トピック別の `references/` に分割して提供する。
+
+> **CLI v3 の要点**（[migrating-to-v3](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)。devenv が v3 を pin している）:
+> - 既定の対象は**ローカル**。`--local` は不要（非推奨）。リモートは `--remote`（link 済み）/ `--remote=<ref>`（`--linked` / `--project-ref` / `--db-url` の置き換え。`link --project-ref` だけは従来どおり）
+> - **ホスト側を変更するコマンド（`config push` / `functions deploy` / `seed buckets --remote` / `secrets set` など）は非対話で `--yes` が必須**。無いと `HostedMutationConsentRequiredError` で何もせず失敗する。`echo y |` は効かない
+> - 優先順位が変わった: **フラグ > シェルの env > `supabase/.env*` > `config.toml`（`[remotes.*]`）**。v2 と逆に `SUPABASE_*` env が `[remotes.*]` に勝つ。CI では `SUPABASE_ENV` を設定し、`config push` の前に `config diff` で確認する
+> - `[inbucket]` は廃止。`[local_smtp]` に改名する（キーは同じ）
 
 ---
 
@@ -78,7 +84,7 @@ project_id = "<staging branch の BRANCH PROJECT ID>"   # 親 project の ref �
 
 | リファレンス | 内容 | 優先度 |
 |-------------|------|--------|
-| [config-toml-reference.md](references/config-toml-reference.md) | `config.toml` の全セクション・キー・デフォルト値（`[project_id]` / `[api]` / `[db]` / `[realtime]` / `[studio]` / `[inbucket]` / `[storage]` / `[auth]` / `[edge_runtime]` / `[analytics]` / `[experimental]` / `[functions.*]`） | **CRITICAL** |
+| [config-toml-reference.md](references/config-toml-reference.md) | `config.toml` の全セクション・キー・デフォルト値（`[project_id]` / `[api]` / `[db]` / `[realtime]` / `[studio]` / `[local_smtp]` / `[storage]` / `[auth]` / `[edge_runtime]` / `[analytics]` / `[experimental]` / `[functions.*]`） | **CRITICAL** |
 | [env-interpolation.md](references/env-interpolation.md) | `env(VAR)` 構文、`encrypted:` 構文、`.env` 検出、CI での注入、`supabase secrets` との違いと優先順位 | **CRITICAL** |
 
 ### 🔐 Service-specific Config（サービス別設定）
@@ -86,7 +92,7 @@ project_id = "<staging branch の BRANCH PROJECT ID>"   # 親 project の ref �
 | リファレンス | 内容 | 優先度 |
 |-------------|------|--------|
 | [auth-config.md](references/auth-config.md) | `[auth]` 全体・`[auth.email]` / `[auth.sms]` / `[auth.mfa]` / `[auth.external.*]` / `[auth.hook.*]` / `[auth.rate_limit]` / `[auth.third_party.*]` / `[auth.web3.*]` / `[auth.oauth_server]` | **CRITICAL** |
-| [storage-config.md](references/storage-config.md) | `[storage]` / `[storage.buckets.*]` / `[storage.image_transformation]` / `[storage.s3_protocol]` / `[storage.analytics]` / `[storage.vector]`、`supabase seed buckets --linked` | HIGH |
+| [storage-config.md](references/storage-config.md) | `[storage]` / `[storage.buckets.*]` / `[storage.image_transformation]` / `[storage.s3_protocol]` / `[storage.analytics]` / `[storage.vector]`、`supabase seed buckets --remote --yes` | HIGH |
 | [functions-config.md](references/functions-config.md) | `[functions.*]`（`enabled` / `verify_jwt` / `import_map` / `entrypoint` / `static_files`）、`[edge_runtime]`、`supabase functions deploy` との関係 | HIGH |
 | [realtime-db-config.md](references/realtime-db-config.md) | `[realtime]` / `[db]` / `[db.pooler]` / `[db.migrations]` / `[db.seed]` / `[db.network_restrictions]` | MEDIUM |
 
@@ -97,7 +103,7 @@ project_id = "<staging branch の BRANCH PROJECT ID>"   # 親 project の ref �
 | [cicd-github-actions.md](references/cicd-github-actions.md) | GitHub Actions 完全ワークフロー（staging / production）、`supabase/setup-cli@v2`、必須環境変数（`SUPABASE_ACCESS_TOKEN` / `SUPABASE_DB_PASSWORD` / `SUPABASE_PROJECT_ID`）、デプロイ順序、並列化、PR drift チェック | **CRITICAL** |
 | [multi-environment.md](references/multi-environment.md) | **`[remotes.<name>]` の必須性とスキップ条件**、`project_id` に入れる値（BRANCH PROJECT ID）、root との マージ規則、本リポジトリの環境マッピング、メールテンプレートが反映される仕組み | **CRITICAL（最重要）** |
 | [drift-and-verification.md](references/drift-and-verification.md) | Drift 検知（Dashboard ↔ `config.toml` 差分）、`config push --dry-run` が無いための工夫、PR で差分レビュー、diff ベースの監視 | HIGH |
-| [common-gotchas.md](references/common-gotchas.md) | CLI の `config.toml` validate 問題（`db push` だけでも config が要る）、`supabase start` しないと反映されない、`config push` が Secrets を意図せず上書きするケース、`--project-ref` 必須の場面、Inbucket の謎ポート衝突 | **CRITICAL** |
+| [common-gotchas.md](references/common-gotchas.md) | CLI の `config.toml` validate 問題（`db push` だけでも config が要る）、`supabase start` しないと反映されない、`config push` が Secrets を意図せず上書きするケース、対象プロジェクト指定（`--remote=<ref>`）が要る場面、Inbucket の謎ポート衝突 | **CRITICAL** |
 
 ---
 
@@ -128,7 +134,7 @@ Supabase 設定をレビューする際は以下を順に確認。該当リフ�
 - [ ] `[storage.buckets.*]` で **宣言的に** Bucket を管理 → `storage-config.md`
 - [ ] デフォルトは **Private Bucket**（`public = false`）→ `storage-config.md`
 - [ ] `file_size_limit` / `allowed_mime_types` で制限を明記 → `storage-config.md`
-- [ ] CI で `supabase seed buckets --linked` を実行 → `storage-config.md` + `cicd-github-actions.md`
+- [ ] CI で `supabase seed buckets --remote --yes` を実行 → `storage-config.md` + `cicd-github-actions.md`
 
 ### Functions
 - [ ] 各 Function に `[functions.{name}]` が存在し、`enabled` / `verify_jwt` / `import_map` / `entrypoint` を明示 → `functions-config.md`
@@ -225,8 +231,8 @@ env:
 | 全体デプロイ | `devenv tasks run -P staging deploy:supabase` | `deploy.sh` | (順次呼び出し) |
 | リンク | `devenv tasks run -P <env> deploy:link` | `link.sh` | `supabase link --project-ref` |
 | Config 反映 | `devenv tasks run -P <env> deploy:config` | `deploy-config.sh` | `supabase config push` |
-| Bucket 同期 | `devenv tasks run -P <env> deploy:buckets` | `deploy-buckets.sh` | `supabase seed buckets --linked` |
-| Function デプロイ | `devenv tasks run -P <env> deploy:functions` | `deploy-functions.sh` | `supabase functions deploy --project-ref` |
+| Bucket 同期 | `devenv tasks run -P <env> deploy:buckets` | `deploy-buckets.sh` | `supabase seed buckets --remote --yes` |
+| Function デプロイ | `devenv tasks run -P <env> deploy:functions` | `deploy-functions.sh` | `supabase functions deploy --remote=<ref> --yes` |
 | Secrets 注入 | （Doppler ネイティブ連携で自動 sync） | — | Doppler → Supabase Integration |
 
 シークレットは **Doppler ネイティブ連携（Doppler→Supabase sync）** で供給する（旧 `deploy-secrets.sh` /

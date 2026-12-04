@@ -19,5 +19,6 @@ fi
 
 sb_log "Syncing Storage Buckets... env=$ENV"
 cd "$PROJECT_ROOT"
-supabase seed buckets --linked
+# CLI v3: ホスト側を変更するコマンドは非対話では --yes が必須。--linked は --remote に置き換わった。
+supabase seed buckets --remote --yes
 sb_ok "buckets 同期完了"

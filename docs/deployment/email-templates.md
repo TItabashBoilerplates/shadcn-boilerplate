@@ -6,7 +6,7 @@
 
 - **HTML 本文**: `supabase/templates/email/*.html`（Git 管理）
 - **配線（subject + content_path）**: `supabase/config.toml` の `[auth.email.template.*]`
-- **本番反映**: **GitHub Actions からの `supabase config push --project-ref <ref>`**（`infra-deploy`）
+- **本番反映**: **GitHub Actions からの `supabase config push --remote=<ref> --yes`**（`infra-deploy`）
 
 > Dashboard へ手動でコピペする運用はしない。設定は必ず `config.toml` → PR → `config push` で反映する。
 > ルールの正本は [`.claude/rules/supabase-config.md`](../../.claude/rules/supabase-config.md)。
@@ -76,7 +76,7 @@ Inbucket（http://localhost:54324）で送信メールを確認できる。
 
 ## 本番反映（hosted）
 
-本番への反映は **`supabase config push --project-ref <production の ref>`** で行う（`infra-deploy <app>` に含まれる）。
+本番への反映は **`supabase config push --remote=<production の ref> --yes`** で行う（`infra-deploy <app>` に含まれる）。
 
 > ⚠️ **GitHub 連携では届かない。** 公式は production への適用対象を
 > 「New migrations are applied, Edge Functions declared in `config.toml` are deployed,
