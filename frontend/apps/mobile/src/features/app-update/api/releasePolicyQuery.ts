@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/lib/supabase'
+
 import type { AppPlatform } from '../model/types'
 import type { ReleasePolicyQuery } from './fetchReleasePolicy'
 

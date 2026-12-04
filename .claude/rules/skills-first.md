@@ -44,11 +44,12 @@
 | 動画を扱う / 動画をアップロードさせる / 動画一覧・フィード / 再生画面 / サムネイル・ポスター画像 / フレーム抽出 / ffmpeg / 「動画一覧が黒い箱になる」「動画で通信量が増えた」 | **まず `.claude/rules/video-thumbnails.md`**（サムネイル必須。生成は backend-py コンテナ + ffmpeg。**Edge Functions では実現不可**）+ `.claude/rules/storage-images.md` + `vercel-deploy`（コンテナ） |
 | ログイン / サインアップ / 認証を作る / OTP / マジックリンク / パスワード再設定 / メールアドレス変更 / アカウント設定画面 | **まず `.claude/rules/auth.md`**（Mobile はメール+パスワード必須・OTP のみ禁止、再設定導線は必須）+ `mobile-uiux`（入力属性・キーボード回避）+ `supabase` |
 | フォーム / 入力欄を作る / `TextInput` / `<input>` / `<textarea>` を足す / 検索バー / チャット入力 / 設定画面 / モバイル画面全般 / レスポンシブ / 「入力欄がキーボードに隠れる」「送信ボタンが押せない」「1 回目のタップが効かない」「Android だけ挙動が違う」「下部バーがキーボードの裏に入る」「小さくてタップしづらい」「セーフエリアがおかしい」 | **`mobile-uiux`（自作。正本）** + `.claude/rules/mobile-uiux.md` + `.claude/rules/form-controls.md`。Mobile は `gluestack`、Web は `shadcn` も併せて起動 |
+| Cloudflare / Workers / D1 / R2 / KV / Durable Objects / エッジで動かす / 子システム / Supabase と Cloudflare の分担 / Cloudflare だけで安く速く出す / テナントごとに DB / `cf` CLI | **まず `.claude/rules/platform.md`**（`PROJECT.md` の `platform` で置き場が決まる）+ `cloudflare-stack`（自作）+ `cloudflare` / `workers-best-practices` / `cf-cli`。状態を持つ処理は `durable-objects` / `agents-sdk`、Web を載せるなら `frameworks-on-cloudflare` / `nextjs-on-cloudflare` |
 | MCP サーバ (Edge Functions) / BYO MCP / Streamable HTTP / Hono MCP | `edge-functions-mcp` |
 | Next.js / App Router / Server Components / Cache | `nextjs`, `next-best-practices`, `next-cache-components`, `next-upgrade` |
 | Drizzle / スキーマ / マイグレーション | `drizzle` |
 | FSD / レイヤー / スライス | `fsd`, `feature-sliced-design` |
-| モノレポ / Bun workspace / packages 追加 / パッケージ間の依存 | `monorepo`（本リポジトリ規約）+ `turborepo`（公式 vercel/turborepo） |
+| モノレポ / Bun workspace / packages 追加 / パッケージ間の依存 | `monorepo`（本リポジトリ規約。タスク実行は Vite+ の `vp run`） |
 | デザインシステム / トークン / Web と Native で UI を揃える / デスクトップ対応 | `monorepo`（`design-system.md`）, `shadcn`（公式）, `gluestack` |
 | Vercel 連携 / デプロイ / 本番に出す / Vercel project 作成 / rootDirectory / 15000 files エラー | `vercel-deploy`（自作） |
 | **デスクトップアプリを配布する / dmg・exe を配りたい / インストーラ / 自動更新 / アップデート通知 / ダウンロードページ / 署名・公証（notarize）/ SmartScreen の警告 / 「更新が届かない」** | **`desktop-release`（自作。配布と自動更新の正本。鍵と endpoint は永続）** + `tauri`（実装）。手順の正本は `docs/desktop/release-runbook.md` |

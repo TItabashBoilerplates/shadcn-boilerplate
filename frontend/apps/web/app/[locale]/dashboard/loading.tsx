@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader } from '@workspace/ui/components/card'
 import { Skeleton } from '@workspace/ui/components/skeleton'
 import { getTranslations } from 'next-intl/server'
+
 import { Header } from '@/widgets/header'
 
 export default async function DashboardLoading() {

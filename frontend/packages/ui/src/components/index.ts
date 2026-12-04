@@ -28,9 +28,4 @@ export {
 export { Input } from './input'
 export { Label } from './label'
 export { Skeleton } from './skeleton'
-export {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from './tooltip'
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'

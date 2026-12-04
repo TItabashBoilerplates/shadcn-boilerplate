@@ -7,8 +7,8 @@ import {
   CardTitle,
 } from '@workspace/ui/components/card'
 import { CheckCircle } from 'lucide-react'
-import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import Link from 'next/link'
 
 export async function CheckoutSuccessView() {
   const t = await getTranslations('CheckoutSuccess')

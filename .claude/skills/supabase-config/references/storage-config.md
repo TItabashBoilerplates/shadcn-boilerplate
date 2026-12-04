@@ -1,13 +1,13 @@
 # `[storage]` / `[storage.buckets.*]` 完全ガイド
 
-Supabase Storage の設定と、**宣言的 Bucket 管理**。`supabase seed buckets --linked` で `config.toml` → Platform に同期。
+Supabase Storage の設定と、**宣言的 Bucket 管理**。`supabase seed buckets --remote --yes` で `config.toml` → Platform に同期。
 
 ## 設計原則
 
 1. **デフォルトは Private Bucket**（`public = false`）
 2. すべての Bucket に `file_size_limit` / `allowed_mime_types` を設定
 3. CLAUDE.md ルール: **Public Bucket はユーザー明示承認が必須**
-4. `supabase seed buckets --linked` を CI に組み込む
+4. `supabase seed buckets --remote --yes` を CI に組み込む
 5. Bucket の削除は `config.toml` の削除では反映されない（手動で削除要）
 
 ---
@@ -76,7 +76,7 @@ supabase seed buckets --local
 
 ```bash
 # supabase link 後に
-supabase seed buckets --linked
+supabase seed buckets --remote --yes
 ```
 
 `config.toml` に宣言された Bucket が無ければ作成、既存なら設定更新。
@@ -94,7 +94,7 @@ if [ "$ENV" = "local" ] || [ -z "$ENV" ]; then
     exit 0
 fi
 echo "🪣 Syncing Storage Buckets..."
-supabase seed buckets --linked
+supabase seed buckets --remote --yes
 ```
 
 ---

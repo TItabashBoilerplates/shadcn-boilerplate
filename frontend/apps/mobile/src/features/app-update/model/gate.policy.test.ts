@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+
+import { describe, expect, it } from 'vite-plus/test'
 
 /**
  * 推奨 / 強制アップデートの**配線と安全側の既定**が消えていないことを機械的に守る。

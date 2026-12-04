@@ -2,6 +2,10 @@
 
 **MANDATORY**: Prioritize `supabase-js` / `@supabase/ssr` for all data operations. Backend services should be minimal.
 
+> **適用範囲**: `PROJECT.md` の `platform` が `supabase` / `supabase+cloudflare` のとき（後者では
+> 親アプリ側に適用）。`cloudflare` のときは適用しない。Supabase と Cloudflare / Vercel のどちらに
+> 置くかの判断は **`.claude/rules/platform.md` が先**に効く。
+
 ## Decision Hierarchy (REQUIRED)
 
 データ操作・バックエンド処理を実装する前に、必ず以下の順で評価すること:

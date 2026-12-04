@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useSyncExternalStore } from 'react'
+
 /**
  * Cookie / 分析同意の状態管理（glue）
  *

@@ -10,7 +10,8 @@
     "jsr:@std/path@^1.1.5": "1.1.6",
     "jsr:@std/path@^1.1.6": "1.1.6",
     "jsr:@std/testing@^1.0.21": "1.0.21",
-    "npm:drizzle-orm@~0.45.4": "0.45.4"
+    "npm:drizzle-orm@~0.45.4": "0.45.4_postgres@4.2.0",
+    "npm:postgres@^4.2.0": "4.2.0"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -53,8 +54,17 @@
     }
   },
   "npm": {
-    "drizzle-orm@0.45.4": {
-      "integrity": "sha512-NiM1YZpJ2UxyeE67DpDDZ+Tsw4YLX3trSlkNT7Tm9eKoUNb1LvaAaQzXgYQsWs+AQ9TUmmwMmBOCXuqqxUWKKQ=="
+    "drizzle-orm@0.45.4_postgres@4.2.0": {
+      "integrity": "sha512-NiM1YZpJ2UxyeE67DpDDZ+Tsw4YLX3trSlkNT7Tm9eKoUNb1LvaAaQzXgYQsWs+AQ9TUmmwMmBOCXuqqxUWKKQ==",
+      "dependencies": [
+        "postgres"
+      ],
+      "optionalPeers": [
+        "postgres"
+      ]
+    },
+    "postgres@4.2.0": {
+      "integrity": "sha512-9/HKJPaDuY7bhg97y8aYcTaF9hNAXGu85Fo/TNGnPkVoTGZWLsJNcLmhjv291K4mxC4glRdsfsbV42986JbntQ=="
     }
   },
   "remote": {
@@ -98,7 +108,8 @@
     "dependencies": [
       "jsr:@std/assert@^1.0.19",
       "jsr:@std/testing@^1.0.21",
-      "npm:drizzle-orm@~0.45.4"
+      "npm:drizzle-orm@~0.45.4",
+      "npm:postgres@^4.2.0"
     ]
   }
 }

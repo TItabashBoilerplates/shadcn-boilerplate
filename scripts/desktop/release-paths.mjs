@@ -13,14 +13,11 @@
  * 固定名を version 入りにしないのは、Web 側がリリースのたびにデプロイし直さずに
  * 済むようにするため。latest/ は upsert + 短い cache-control で配る。
  */
-import {
-	readDesktopProductName,
-	readUpdaterEndpoint,
-} from "./desktop-version.mjs";
+import { readDesktopProductName, readUpdaterEndpoint } from './desktop-version.mjs'
 
-export const DESKTOP_RELEASES_BUCKET = "releases";
+export const DESKTOP_RELEASES_BUCKET = 'releases'
 
-const DESKTOP_PREFIX = "desktop";
+const DESKTOP_PREFIX = 'desktop'
 
 /**
  * latest/ に置く安定ファイル名。キーは配布プラットフォームの識別子。
@@ -36,12 +33,12 @@ const DESKTOP_PREFIX = "desktop";
  * universal 1 本にしない理由は runbook 参照（配布サイズが arch ぶん増える）。
  */
 export const LATEST_ARTIFACT_NAMES = (() => {
-	const productName = readDesktopProductName();
-	return {
-		"darwin-aarch64": `${productName}-apple-silicon.dmg`,
-		"windows-x86_64": `${productName}-setup.exe`,
-	};
-})();
+  const productName = readDesktopProductName()
+  return {
+    'darwin-aarch64': `${productName}-apple-silicon.dmg`,
+    'windows-x86_64': `${productName}-setup.exe`,
+  }
+})()
 
 /**
  * 本番 Supabase の URL。**アプリに焼き込んだ updater の endpoint**
@@ -55,44 +52,44 @@ export const LATEST_ARTIFACT_NAMES = (() => {
  * できるようにするため**。読んだ時点で初めて落ちる（`readUpdaterEndpoint`）。
  */
 export function productionSupabaseUrl() {
-	const endpoint = new URL(readUpdaterEndpoint());
-	return `${endpoint.protocol}//${endpoint.host}`;
+  const endpoint = new URL(readUpdaterEndpoint())
+  return `${endpoint.protocol}//${endpoint.host}`
 }
 
 /** endpoint が配線済みか（雛形のままの boilerplate では false） */
 export function isUpdaterEndpointConfigured() {
-	try {
-		readUpdaterEndpoint();
-		return true;
-	} catch {
-		return false;
-	}
+  try {
+    readUpdaterEndpoint()
+    return true
+  } catch {
+    return false
+  }
 }
 
 /**
  * tauri-plugin-updater が読む静的マニフェスト（`desktop/latest/latest.json`）。
  * 配布済みアプリがこの URL を持っているので、**動かせない**（動かすと旧版が更新不能になる）。
  */
-export const LATEST_MANIFEST_PATH = `${DESKTOP_PREFIX}/latest/latest.json`;
+export const LATEST_MANIFEST_PATH = `${DESKTOP_PREFIX}/latest/latest.json`
 
 export function versionedObjectPath(version, fileName) {
-	return `${DESKTOP_PREFIX}/v${version}/${fileName}`;
+  return `${DESKTOP_PREFIX}/v${version}/${fileName}`
 }
 
 export function latestObjectPath(platformKey) {
-	const name = LATEST_ARTIFACT_NAMES[platformKey];
-	if (!name) {
-		throw new Error(
-			`Unknown platform key: ${platformKey} (known: ${Object.keys(LATEST_ARTIFACT_NAMES).join(", ")})`,
-		);
-	}
-	return `${DESKTOP_PREFIX}/latest/${name}`;
+  const name = LATEST_ARTIFACT_NAMES[platformKey]
+  if (!name) {
+    throw new Error(
+      `Unknown platform key: ${platformKey} (known: ${Object.keys(LATEST_ARTIFACT_NAMES).join(', ')})`
+    )
+  }
+  return `${DESKTOP_PREFIX}/latest/${name}`
 }
 
 /** public バケットのオブジェクト URL（Supabase Storage の公開配信形式） */
 export function publicReleaseUrl(supabaseUrl, objectPath) {
-	const base = supabaseUrl.replace(/\/+$/, "");
-	return `${base}/storage/v1/object/public/${DESKTOP_RELEASES_BUCKET}/${objectPath}`;
+  const base = supabaseUrl.replace(/\/+$/, '')
+  return `${base}/storage/v1/object/public/${DESKTOP_RELEASES_BUCKET}/${objectPath}`
 }
 
 /**
@@ -102,9 +99,9 @@ export function publicReleaseUrl(supabaseUrl, objectPath) {
  * ファイル名規則は Tauri bundler の実装が正本（{productName}_{version}_{arch}.…）。
  */
 export function classifyArtifact(fileName) {
-	if (fileName.endsWith("_aarch64.dmg")) return "darwin-aarch64";
-	if (fileName.endsWith("-setup.exe")) return "windows-x86_64";
-	return null;
+  if (fileName.endsWith('_aarch64.dmg')) return 'darwin-aarch64'
+  if (fileName.endsWith('-setup.exe')) return 'windows-x86_64'
+  return null
 }
 
 /**
@@ -115,14 +112,11 @@ export function classifyArtifact(fileName) {
  * アップロード側が matrix の platform を明示して渡す。
  */
 export function updaterArtifactRole(fileName) {
-	if (
-		fileName.endsWith(".app.tar.gz.sig") ||
-		fileName.endsWith("-setup.exe.sig")
-	) {
-		return "signature";
-	}
-	if (fileName.endsWith(".app.tar.gz") || fileName.endsWith("-setup.exe")) {
-		return "payload";
-	}
-	return null;
+  if (fileName.endsWith('.app.tar.gz.sig') || fileName.endsWith('-setup.exe.sig')) {
+    return 'signature'
+  }
+  if (fileName.endsWith('.app.tar.gz') || fileName.endsWith('-setup.exe')) {
+    return 'payload'
+  }
+  return null
 }

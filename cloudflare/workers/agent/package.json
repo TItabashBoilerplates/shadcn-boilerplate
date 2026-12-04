@@ -1,0 +1,14 @@
+{
+  "name": "@cloudflare-workers/agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "types": "cf workers types"
+  },
+  "dependencies": {
+    "agents": "^0.34.1"
+  }
+}

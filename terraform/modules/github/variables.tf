@@ -56,3 +56,13 @@ variable "supabase_env_refs" {
   EOT
   type        = map(string)
 }
+
+variable "cloudflare_account_id" {
+  description = <<-EOT
+    Cloudflare account id。repository の Actions variable `CLOUDFLARE_ACCOUNT_ID` として書き込み、
+    `.github/workflows/deploy-cloudflare.yml` が使う。環境は cf の --mode（Worker / D1 名に -<mode>）で
+    分けるので 1 つでよい。Cloudflare を使わないなら空。
+  EOT
+  type        = string
+  default     = ""
+}

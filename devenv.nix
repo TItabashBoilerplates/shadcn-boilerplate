@@ -5,22 +5,31 @@ let
     "devenv.nix" "devenv.lock" "devenv.yaml"
   ];
   frontendQualityInputs = qualityConfigInputs ++ [
-    "biome.json" ".oxlintrc.json" "frontend/bun.lock" "frontend/biome.json"
-    "frontend/**/turbo.json"
-    "frontend/tooling/**/*.js" "frontend/tooling/**/*.mjs" "frontend/tooling/**/*.json"
+    ".oxlintrc.json" ".oxfmtrc.json" "frontend/bun.lock" "frontend/vite.config.ts"
+    "frontend/tooling/**/*.ts" "frontend/tooling/**/*.js" "frontend/tooling/**/*.mjs" "frontend/tooling/**/*.json"
     "frontend/apps/*/oxlint.config.mjs"
   ];
-  drizzleQualityInputs = frontendQualityInputs ++ [ "drizzle/bun.lock" "drizzle/biome.json" ];
+  drizzleQualityInputs = frontendQualityInputs ++ [ "drizzle/bun.lock" "drizzle/vite.config.ts" ];
   pythonQualityInputs = qualityConfigInputs ++ [ "backend-py/uv.lock" "backend-py/pyproject.toml" ];
   functionsQualityInputs = qualityConfigInputs ++ [ "supabase/functions/**/deno.lock" ];
-  # Bun 1.4.4 fixes CVE-2026-111497 and GHSA-cf8x-9m69-3gg3.
+  # cloudflare/ は drizzle/ と同じく独立した Bun workspace（frontend の workspace-tsc を借りる）。
+  cloudflareQualityInputs = qualityConfigInputs ++ [
+    "cloudflare/bun.lock" "cloudflare/package.json" "cloudflare/vite.config.ts" "cloudflare/tsconfig.base.json"
+    ".oxlintrc.json" ".oxfmtrc.json" "frontend/bun.lock" "frontend/tooling/vite-plus/*.ts"
+  ];
+  cloudflareSources = [
+    "cloudflare/workers/**/*.ts" "cloudflare/workers/**/*.sql" "cloudflare/workers/*/package.json"
+    "cloudflare/workers/*/tsconfig.json" "cloudflare/scripts/**/*.ts" "cloudflare/scripts/tsconfig.json"
+    "cloudflare/vite.config.ts"
+  ];
+  # Bun 1.4.5 is a security release (lsquic / c-ares / SQLite / llhttp / BoringSSL).
   # SHA-256 digests from the official GitHub release assets.
-  bunVersion = "1.4.4";
+  bunVersion = "1.4.5";
   bunDist = {
-    "aarch64-darwin" = { platform = "darwin-aarch64"; hash = "c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510"; };
-    "x86_64-darwin" = { platform = "darwin-x64-baseline"; hash = "d4a155adfbfd09155eb3ba05c9e3a544f39297d7a68616d3c7759f67ab5c47dc"; };
-    "aarch64-linux" = { platform = "linux-aarch64"; hash = "baa6bb36f51d6e58561e02bbea825038a9df454f673d6d776e8bbf86f8c7850e"; };
-    "x86_64-linux" = { platform = "linux-x64-baseline"; hash = "e0446eb55995772eb9894bebae9a6be368d985a8b9271ee124486f9946eedd76"; };
+    "aarch64-darwin" = { platform = "darwin-aarch64"; hash = "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"; };
+    "x86_64-darwin" = { platform = "darwin-x64-baseline"; hash = "fb0121739a7e80e7511b6bfe4d2116422b48ba18a013acadef0c425348e95891"; };
+    "aarch64-linux" = { platform = "linux-aarch64"; hash = "18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"; };
+    "x86_64-linux" = { platform = "linux-x64-baseline"; hash = "dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"; };
   };
   bunRuntime = pkgs.bun.overrideAttrs (old:
     let dist = bunDist.${pkgs.stdenv.hostPlatform.system};
@@ -37,14 +46,14 @@ let
       };
     });
 
-  # Official security release while nixpkgs still provides Node 24.21.0.
-  # Checksums: https://nodejs.org/dist/v24.22.1/SHASUMS256.txt
-  nodeVersion = "24.22.1";
+  # Node 26 (Active LTS since 2026-10-28), official binary pinned to the latest patch.
+  # Checksums: https://nodejs.org/dist/v26.14.0/SHASUMS256.txt
+  nodeVersion = "26.14.0";
   nodeDist = {
-    "aarch64-darwin" = { platform = "darwin-arm64"; hash = "654ba79de6155647e22321932b45f2a1ccb705976cc337c9b8e278beb085a628"; };
-    "x86_64-darwin" = { platform = "darwin-x64"; hash = "65e450f90a6eaacd5000f611861c4ce65fadc87f813795dc4ed0c0e5f2fca2d4"; };
-    "aarch64-linux" = { platform = "linux-arm64"; hash = "dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e"; };
-    "x86_64-linux" = { platform = "linux-x64"; hash = "6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6"; };
+    "aarch64-darwin" = { platform = "darwin-arm64"; hash = "57b68150e469154b550b3c7cc37311c53daeeb8517641d601e40c53e4c8ce26a"; };
+    "x86_64-darwin" = { platform = "darwin-x64"; hash = "01aaf60d9c3b1c31f455775aa9d5412505b1de6298e50ce1d5d9adb3f2076b1a"; };
+    "aarch64-linux" = { platform = "linux-arm64"; hash = "99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b"; };
+    "x86_64-linux" = { platform = "linux-x64"; hash = "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"; };
   };
   nodeRuntime =
     let dist = nodeDist.${pkgs.stdenv.hostPlatform.system};
@@ -65,7 +74,7 @@ let
         runHook postInstall
       '';
       meta = {
-        description = "Node.js official security release (CVE-2026-111497)";
+        description = "Node.js official binary (Active LTS)";
         homepage = "https://nodejs.org";
         license = lib.licenses.mit;
         mainProgram = "node";
@@ -87,13 +96,13 @@ let
   # バージョンを上げるときは:
   #   curl -sS https://releases.hashicorp.com/terraform/<V>/terraform_<V>_SHA256SUMS
   #   で hex を取り、SRI（sha256-<base64>）に変換して下表を差し替える。
-  terraformVersion = "1.16.5";
+  terraformVersion = "1.17.3";
 
   terraformDist = {
-    "x86_64-linux" = { platform = "linux_amd64"; hash = "sha256-K8L8//AzJlyeAsoDUfAXlOsSL2KpsqSaMpS55J6qteQ="; };
-    "aarch64-linux" = { platform = "linux_arm64"; hash = "sha256-YaULAEhe5IEM8gWB7wgPxU001mbhdcWNmhBQHGXBzN4="; };
-    "x86_64-darwin" = { platform = "darwin_amd64"; hash = "sha256-mAkVjkgc8tOoQz5ZF585e47bUXI5dxG9mPa7Mu3K9Ts="; };
-    "aarch64-darwin" = { platform = "darwin_arm64"; hash = "sha256-7N72XiQZPWJ/J8ObrtoxKV8IyTjYo9R2T0QvuRbUt9w="; };
+    "x86_64-linux" = { platform = "linux_amd64"; hash = "sha256-wCDaPiuearFIQRkDS/5CM6orFmn8EOJFXt3tAgzNBRA="; };
+    "aarch64-linux" = { platform = "linux_arm64"; hash = "sha256-93bHm/2KucLd7zaiosJ7i0T5zQq1b35s4eOeWISphds="; };
+    "x86_64-darwin" = { platform = "darwin_amd64"; hash = "sha256-9dxBX/k2iwhW88l8kBkb9HFfn5z8vW6cmSZRXNH58sQ="; };
+    "aarch64-darwin" = { platform = "darwin_arm64"; hash = "sha256-HsgYaU9JBaAW802vEx6m6KBY0cj7Ax7KO2OhnR8i0YQ="; };
   };
 
   terraformCli =
@@ -126,6 +135,50 @@ let
         # devenv.yaml で `nixpkgs.allowUnfree: true` 済み（キー名は camelCase。理由は devenv.yaml）。
         license = lib.licenses.bsl11;
         mainProgram = "terraform";
+      };
+    };
+
+  # ===== Supabase CLI（公式配布バイナリ）=====
+  #
+  # nixpkgs の `supabase-cli` は 2.x のまま（3.x 未収録）なので、GitHub Releases の公式 tarball を
+  # そのまま取り込む。ローカルと CI（.github/workflows/*.yml は devenv 経由）で同じ版を使う。
+  # v3 の要点（docs: https://supabase.com/docs/guides/local-development/cli/migrating-to-v3）:
+  #   - 既定の対象はローカル。`--local` は不要（非推奨）。リモートは `--remote` / `--remote=<ref>`
+  #   - ホスト側を変更するコマンドは非対話で `--yes` が必須（無いと HostedMutationConsentRequiredError）
+  #
+  # バージョンを上げるときは GitHub Releases の asset digest（sha256）を取り、SRI に変換して差し替える:
+  #   gh api repos/supabase/cli/releases/tags/v<V> --jq '.assets[] | "\(.name) \(.digest)"'
+  supabaseVersion = "3.5.0";
+  supabaseDist = {
+    "x86_64-linux" = { platform = "linux_amd64"; hash = "sha256-veJsdLNoqPVk6TH9IJTBVJQF7WLgR+QiOOuOOKn6hpw="; };
+    "aarch64-linux" = { platform = "linux_arm64"; hash = "sha256-0vnf88fyb5D4ht9OpdnD20mpaVpN+aQ8NYJULIxRh7g="; };
+    "x86_64-darwin" = { platform = "darwin_amd64"; hash = "sha256-EjnAD9uqtVfgnUOYBklMcTROQtDBzKJmTQ512dmniBs="; };
+    "aarch64-darwin" = { platform = "darwin_arm64"; hash = "sha256-yyo2QNSWwgrTdrSnuucJwijvItlb1oYMnCUPDdNbooI="; };
+  };
+
+  supabaseCli =
+    let
+      dist = supabaseDist.${pkgs.stdenv.hostPlatform.system}
+        or (throw "supabase-cli: 未対応の platform ${pkgs.stdenv.hostPlatform.system}（devenv.nix の supabaseDist に追加してください）");
+    in
+    pkgs.stdenvNoCC.mkDerivation {
+      pname = "supabase-cli";
+      version = supabaseVersion;
+      src = pkgs.fetchurl {
+        url = "https://github.com/supabase/cli/releases/download/v${supabaseVersion}/supabase_${supabaseVersion}_${dist.platform}.tar.gz";
+        inherit (dist) hash;
+      };
+      sourceRoot = ".";
+      installPhase = ''
+        runHook preInstall
+        install -Dm755 supabase "$out/bin/supabase"
+        runHook postInstall
+      '';
+      meta = {
+        description = "Supabase CLI (official prebuilt binary)";
+        homepage = "https://github.com/supabase/cli";
+        license = lib.licenses.mit;
+        mainProgram = "supabase";
       };
     };
 
@@ -347,7 +400,7 @@ in
     pkgs.libvpx
   ] ++ lib.optionals (!config.container.isBuilding) [
     # 開発専用ツール（コンテナビルド時は除外）
-    pkgs.supabase-cli
+    supabaseCli
     pkgs.ni
     pkgs.maestro
     # Doppler CLI（シークレット管理）。secrets の単一ソース化に向けた下準備。
@@ -386,22 +439,14 @@ in
 
   languages.javascript = {
     enable = true;
-    # CVE-2026-111497 (Node2Shell) and the October 2026 security release.
+    # CVE-2026-111497 (Node2Shell): fixed in 26.12.0 on the Node 26 line.
     # Fail evaluation if the runtime pin drops below the security baseline.
-    package = assert lib.assertMsg (lib.versionAtLeast nodeRuntime.version "24.22.1")
-      "Node.js >=24.22.1 required (CVE-2026-111497)";
+    package = assert lib.assertMsg (lib.versionAtLeast nodeRuntime.version "26.12.0")
+      "Node.js >=26.12.0 required (CVE-2026-111497)";
       nodeRuntime;
     bun.enable = true;
     bun.package = bunRuntime;
   };
-
-  # Runtime derivations change with their pins/patches, without invalidating JS
-  # builds for unrelated Python/OCI/devenv task edits. Root lint policy is scoped to lint.
-  env.TURBO_TOOLCHAIN_HASH = builtins.hashString "sha256" (builtins.toJSON {
-    node = toString nodeRuntime;
-    bun = toString bunRuntime;
-  });
-  env.TURBO_LINT_POLICY_HASH = builtins.hashString "sha256" (builtins.readFile ./.oxlintrc.json);
 
   languages.typescript.enable = true;
 
@@ -654,7 +699,9 @@ in
     # > 解像度から端末クラスを推定する）などの取り違えが起きるため、App Store Connect /
     # > Play の API を直接叩く実装（`scripts/mobile/store.sh`）に置き換えた。
     store-listing.module = {
-      packages = [ pkgs.chromium pkgs.imagemagick ];
+      # nixpkgs の chromium は Linux 専用（darwin では評価時に拒否され profile 自体に入れない）。
+      # macOS は手元の Chrome を PLAYWRIGHT_CHROMIUM_PATH で渡す（scripts/storybook/harness.mjs）。
+      packages = [ pkgs.imagemagick ] ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.chromium ];
     };
 
     android-emulator = {
@@ -876,6 +923,26 @@ in
       before = [ "devenv:enterShell" ];
     };
 
+    # cloudflare deps 同期（drizzle と同じ。独立した Bun workspace）。
+    "setup:install-cloudflare" = {
+      exec = ''
+        cd "$DEVENV_ROOT/cloudflare"
+        echo "📦 Installing cloudflare dependencies..."
+        bun install --frozen-lockfile || {
+          echo ""
+          echo "⚠️  bun install failed (lockfile may be out of sync)."
+          echo "   Run 'cd cloudflare && bun install' manually to update bun.lock."
+          exit 1
+        }
+      '';
+      execIfModified = [
+        "cloudflare/bun.lock"
+        "cloudflare/package.json"
+        "cloudflare/workers/*/package.json"
+      ];
+      before = [ "devenv:enterShell" ];
+    };
+
     # backend-py workspace deps 同期。
     # uv workspace 化したので `--all-packages` で apps/api, apps/mcp, packages/core の
     # editable install をまとめて行う。`--all-groups` で root の dev group も入る。
@@ -904,8 +971,8 @@ in
     "supabase:start" = {
       exec = ''
         echo "🚀 Starting Supabase (Docker)..."
-        supabase start --yes
-        supabase seed buckets --local --yes || true
+        supabase start
+        supabase seed buckets || true
       '';
       # backend process が起動する前に Supabase が ready であることを保証する。
       before = [ "devenv:processes:backend" ];
@@ -1011,7 +1078,7 @@ in
       exec = ''
         set -euo pipefail
         mkdir -p "$DEVENV_ROOT/frontend/packages/types"
-        supabase gen types typescript --local > "$DEVENV_ROOT/frontend/packages/types/schema.ts"
+        supabase gen types typescript > "$DEVENV_ROOT/frontend/packages/types/schema.ts"
         echo "🔧 Copying Drizzle schema to @workspace/db-schema..."
         rm -rf "$DEVENV_ROOT/frontend/packages/db-schema/src/schema"
         mkdir -p "$DEVENV_ROOT/frontend/packages/db-schema/src/schema"
@@ -1028,7 +1095,7 @@ in
       exec = ''
         set -euo pipefail
         mkdir -p "$DEVENV_ROOT/supabase/functions/shared/types/supabase"
-        supabase gen types typescript --local \
+        supabase gen types typescript \
           > "$DEVENV_ROOT/supabase/functions/shared/types/supabase/schema.ts"
         rm -rf "$DEVENV_ROOT/supabase/functions/shared/drizzle"
         mkdir -p "$DEVENV_ROOT/supabase/functions/shared/drizzle"
@@ -1057,9 +1124,9 @@ in
       exec = ''
         cd "$DEVENV_ROOT"
         if [ "$ENV" = "local" ] || [ -z "''${ENV:-}" ]; then
-          supabase seed buckets --local
+          supabase seed buckets
         else
-          supabase seed buckets --linked
+          supabase seed buckets --remote --yes
         fi
       '';
       after = [ "supabase:start" ];
@@ -1104,7 +1171,7 @@ in
       execIfModified = pythonQualityInputs ++ [ "scripts/toolchain/*.py" ];
     };
     "format-check:scripts" = {
-      exec = ''cd "$DEVENV_ROOT" && node frontend/node_modules/@biomejs/biome/bin/biome check --no-errors-on-unmatched scripts'';
+      exec = ''cd "$DEVENV_ROOT" && node frontend/node_modules/oxfmt/bin/oxfmt -c .oxfmtrc.json --check scripts'';
       execIfModified = frontendQualityInputs ++ [ "scripts/**/*.mjs" "scripts/**/*.js" "scripts/**/*.ts" ];
     };
     "lint-ci:frontend" = {
@@ -1116,14 +1183,13 @@ in
         "frontend/**/*.jsx"
         "frontend/**/*.mjs"
         "frontend/**/*.json"
-        "frontend/biome.json"
+        "frontend/**/*.css"
       ];
     };
     "lint-ci:drizzle" = {
       exec = ''cd "$DEVENV_ROOT/drizzle" && nr lint:ci'';
       execIfModified = drizzleQualityInputs ++ [
         "drizzle/**/*.ts"
-        "drizzle/biome.json"
       ];
     };
     "lint-ci:backend-py" = {
@@ -1138,6 +1204,10 @@ in
         "backend-py/packages/*/pyproject.toml"
       ];
     };
+    "lint-ci:cloudflare" = {
+      exec = ''cd "$DEVENV_ROOT/cloudflare" && nr lint:ci'';
+      execIfModified = cloudflareQualityInputs ++ cloudflareSources;
+    };
     "lint-ci:functions" = {
       exec = ''deno lint "$DEVENV_ROOT/supabase/functions/"'';
       execIfModified = functionsQualityInputs ++ [
@@ -1148,9 +1218,10 @@ in
     # ⚠️ 新しいアプリを apps/ に足したら**必ずここにも足す**。
     # 足し忘れても ci-check は緑のままなので、FSD 境界が検査されていないことに
     # 気づけない（実際に apps/desktop 追加時に漏れた）。
-    # また各アプリの eslint.config.mjs には **パーサと import/resolver の両方**が
-    # 必要で、resolver が無いと `@/...` を解決できず boundaries が
+    # また各アプリの oxlint.config.mjs（tooling/eslint/oxlint.js の appConfig）には
+    # import/resolver が必要で、無いと `@/...` を解決できず boundaries が
     # **external とみなして黙って飛ばす**（エラーにならない）。
+    # ルートの `vp lint` はアプリを ignore しているので、アプリの検査はここ（と各アプリの lint:ci）だけ。
     "lint-ci:fsd" = {
       exec = ''
         cd "$DEVENV_ROOT/frontend/apps/web" && nr lint:fsd
@@ -1166,7 +1237,7 @@ in
         "frontend/apps/desktop/**/*.tsx"
         "frontend/apps/web/steiger.config.*"
         "frontend/apps/mobile/steiger.config.*"
-        "frontend/apps/*/eslint.config.mjs"
+        "frontend/apps/*/oxlint.config.mjs"
         "frontend/apps/*/tsconfig*.json"
       ];
     };
@@ -1181,14 +1252,13 @@ in
         "frontend/**/*.jsx"
         "frontend/**/*.mjs"
         "frontend/**/*.json"
-        "frontend/biome.json"
+        "frontend/**/*.css"
       ];
     };
     "format-check:drizzle" = {
       exec = ''cd "$DEVENV_ROOT/drizzle" && nr format-check'';
       execIfModified = drizzleQualityInputs ++ [
         "drizzle/**/*.ts"
-        "drizzle/biome.json"
       ];
     };
     "format-check:backend-py" = {
@@ -1202,6 +1272,10 @@ in
         "backend-py/apps/*/pyproject.toml"
         "backend-py/packages/*/pyproject.toml"
       ];
+    };
+    "format-check:cloudflare" = {
+      exec = ''cd "$DEVENV_ROOT/cloudflare" && nr format-check'';
+      execIfModified = cloudflareQualityInputs ++ cloudflareSources;
     };
     "format-check:functions" = {
       exec = ''deno fmt --check "$DEVENV_ROOT/supabase/functions/"'';
@@ -1221,7 +1295,7 @@ in
 
     # ----- Type check -----
     "type-check:all" = {
-      after = [ "type-check:frontend" "type-check:drizzle" "type-check:backend-py" "type-check:functions" "type-check:terraform" ];
+      after = [ "type-check:frontend" "type-check:drizzle" "type-check:cloudflare" "type-check:backend-py" "type-check:functions" "type-check:terraform" ];
       exec = ''echo "All type checks passed"'';
     };
     "type-check:frontend" = {
@@ -1253,6 +1327,13 @@ in
         "drizzle/tsconfig.json"
         "drizzle/package.json"
       ];
+    };
+    # cloudflare も drizzle と同じく frontend の workspace-tsc を使う。先に `cf workers types` で
+    # binding の型（.cloudflare/types）を生成する（package.json の type-check script）。
+    # tsrs は -p に下位ディレクトリを渡すと生成型の global 宣言を拾わないため、各 Worker に cd して回す。
+    "type-check:cloudflare" = {
+      exec = ''cd "$DEVENV_ROOT/cloudflare" && PATH="$DEVENV_ROOT/frontend/node_modules/.bin:$PATH" CF_SEND_TELEMETRY=false nr type-check'';
+      execIfModified = cloudflareQualityInputs ++ cloudflareSources;
     };
     # ty needs all workspace member dependencies for accurate import resolution.
     "type-check:backend-py" = {
@@ -1318,7 +1399,7 @@ in
     # ci-check がローカルで恒常的に落ちていた:
     #
     #   1. **process phase**: `supabase:start` → `after` の `model:frontend` が走り、
-    #      `supabase gen types typescript --local` で **auto-generated な schema.ts を上書き**する。
+    #      `supabase gen types typescript`（ローカル）で **auto-generated な schema.ts を上書き**する。
     #      ローカル DB が未マイグレーションだと public.Tables が空になり、
     #      `Tables<'users'>` 等が型エラーになる（生成物が壊れる破壊的副作用）。
     #   2. **devenv:git-hooks:run (prek)**: verify task と **並行実行**されるため、
@@ -1326,7 +1407,7 @@ in
     #      `files were modified by this hook` で false failure を出す
     #      （mypy 自体は Success。show_output = false なので原因が見えない）。
     #
-    # そもそも hook (biome/ruff/ruff-format/mypy/denofmt/denolint) の検査内容は
+    # そもそも hook (oxfmt/oxlint/ruff/ruff-format/ty/denofmt/denolint) の検査内容は
     # 配下の verify task と完全に重複しており、`devenv test` で二重に回す意味がない。
     # → `ci-check` script は `devenv tasks run ci:check` を直接叩く（CI と同一経路）。
     # Advisory data changes independently of lockfiles: never cache this task.
@@ -1344,8 +1425,15 @@ in
         bun audit
       '';
     };
+    # cf CLI の rc が古い ws を固定しているため cloudflare/package.json の overrides で上げている。
+    "security:audit-cloudflare" = {
+      exec = ''
+        cd "$DEVENV_ROOT/cloudflare"
+        bun audit
+      '';
+    };
     "security:audit" = {
-      after = [ "security:audit-frontend" "security:audit-drizzle" ];
+      after = [ "security:audit-frontend" "security:audit-drizzle" "security:audit-cloudflare" ];
       exec = ''echo "Security audits passed"'';
     };
 
@@ -1357,6 +1445,7 @@ in
         "lint-ci:drizzle"
         "lint-ci:backend-py"
         "lint-ci:functions"
+        "lint-ci:cloudflare"
         "lint-ci:scripts"
         "lint-ci:toolchain-python"
         "format-check:frontend"
@@ -1364,6 +1453,7 @@ in
         "format-check:drizzle"
         "format-check:backend-py"
         "format-check:functions"
+        "format-check:cloudflare"
         "format-check:terraform"
         "type-check:all"
       ];
@@ -1373,6 +1463,7 @@ in
     "tests:drizzle".exec = "test-drizzle";
     "tests:backend".exec = "test-backend-py";
     "tests:functions".exec = "test-functions";
+    "tests:cloudflare".exec = "test-cloudflare";
     "tests:mcp".exec = "test-mcp-sync";
     "tests:toolchain-types" = {
       exec = "test-toolchain-types";
@@ -1397,7 +1488,7 @@ in
       exec = ''echo "All toolchain contracts passed"'';
     };
     "tests:unit" = {
-      after = [ "tests:frontend" "tests:drizzle" "tests:backend" "tests:functions" "tests:mcp" "tests:toolchain" ];
+      after = [ "tests:frontend" "tests:drizzle" "tests:backend" "tests:functions" "tests:cloudflare" "tests:mcp" "tests:toolchain" ];
       exec = ''echo "All unit tests passed"'';
     };
 
@@ -1442,12 +1533,12 @@ in
       description = "Verify API dependency cache layer and non-root container health";
     };
     "desktop-vite" = {
-      exec = ''cd "$DEVENV_ROOT/frontend/apps/desktop" && exec bunx --no-install vite "$@"'';
+      exec = ''cd "$DEVENV_ROOT/frontend/apps/desktop" && exec "$DEVENV_ROOT/frontend/node_modules/.bin/vp" "$@"'';
       description = "Run Desktop Vite alone (dev, build or preview; forwards flags)";
     };
-    "turbo-frontend" = {
-      exec = ''cd "$DEVENV_ROOT/frontend" && exec bunx --no-install turbo "$@"'';
-      description = "Run frontend Turbo with task graph, cache and profiling flags";
+    "vp-frontend" = {
+      exec = ''cd "$DEVENV_ROOT/frontend" && exec node_modules/.bin/vp "$@"'';
+      description = "Run Vite+ (vp run / lint / fmt / test) in the frontend workspace";
     };
     "frontend-pm" = {
       exec = ''cd "$DEVENV_ROOT/frontend" && exec bun "$@"'';
@@ -1459,13 +1550,13 @@ in
     };
     "security-audit" = {
       exec = ''exec devenv tasks run security:audit'';
-      description = "Audit frontend and Drizzle lockfiles against current advisories";
+      description = "Audit frontend, Drizzle and Cloudflare lockfiles against current advisories";
     };
     "security-fix" = {
       exec = ''
         set -euo pipefail
         status=0
-        for project in frontend drizzle; do
+        for project in frontend drizzle cloudflare; do
           if (cd "$DEVENV_ROOT/$project" && bun audit fix); then
             echo "$project: security fixes applied"
           else
@@ -1929,11 +2020,11 @@ in
     };
 
     # ---------- Dev servers（long-running, foreground, devenv 外）----------
-    # frontend (turbo dev) は web + mobile を **両方** 並列起動する重いコマンド。
+    # frontend (vp run -r dev) は web + mobile + desktop を **並列**起動する重いコマンド。
     # アプリ別に分けたい場合は `dev-web` / `dev-mobile` を使うこと。
     "frontend" = {
       exec = ''cd "$DEVENV_ROOT/frontend" && exec nr dev'';
-      description = "Start frontend monorepo (turbo dev: web + mobile parallel)";
+      description = "Start frontend monorepo (vp run -r dev: all apps in parallel)";
     };
 
     "mobile" = {
@@ -1972,13 +2063,14 @@ in
 
     # ---------- Lint ----------
     # auto-fix 系: scripts に直接処理 (シンプル sequential、execIfModified なし → 副作用ループ回避)
-    "lint-frontend"     = { exec = ''cd "$DEVENV_ROOT/frontend" && nr lint''; description = "Oxlint + compatibility lint (frontend, auto-fix)"; };
-    "lint-drizzle"      = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr lint''; description = "Oxlint + compatibility lint (drizzle, auto-fix)"; };
+    "lint-frontend"     = { exec = ''cd "$DEVENV_ROOT/frontend" && nr lint''; description = "vp lint (frontend + per-app FSD, auto-fix)"; };
+    "lint-drizzle"      = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr lint''; description = "vp lint (drizzle, auto-fix)"; };
+    "lint-cloudflare"   = { exec = ''cd "$DEVENV_ROOT/cloudflare" && nr lint''; description = "vp lint (cloudflare workers, auto-fix)"; };
     "lint-backend-py"   = { exec = ''cd "$DEVENV_ROOT/backend-py" && uv run ruff check --fix apps packages''; description = "Ruff lint (backend-py workspace, auto-fix)"; };
 
     # CI 系: tasks (lint-ci:*) の wrapper → execIfModified キャッシュが効く
-    "lint-frontend-ci"   = { exec = ''exec devenv tasks run lint-ci:frontend''; description = "Oxlint + compatibility lint (frontend, CI, cached)"; };
-    "lint-drizzle-ci"    = { exec = ''exec devenv tasks run lint-ci:drizzle''; description = "Oxlint + compatibility lint (drizzle, CI, cached)"; };
+    "lint-frontend-ci"   = { exec = ''exec devenv tasks run lint-ci:frontend''; description = "vp lint (frontend + per-app FSD, CI, cached)"; };
+    "lint-drizzle-ci"    = { exec = ''exec devenv tasks run lint-ci:drizzle''; description = "vp lint (drizzle, CI, cached)"; };
     "lint-backend-py-ci" = { exec = ''exec devenv tasks run lint-ci:backend-py''; description = "Ruff lint (backend-py, CI, cached)"; };
     "lint-fsd"           = { exec = ''exec devenv tasks run lint-ci:fsd''; description = "FSD boundary check (cached)"; };
     "lint-functions"     = { exec = ''exec devenv tasks run lint-ci:functions''; description = "Deno lint (edge functions, cached)"; };
@@ -1989,6 +2081,7 @@ in
         echo "🔍 Lint all (auto-fix)..."
         lint-frontend
         lint-drizzle
+        lint-cloudflare
         lint-backend-py
         deno lint "$DEVENV_ROOT/supabase/functions/"
       '';
@@ -1999,21 +2092,23 @@ in
     "format-scripts" = {
       exec = ''
         cd "$DEVENV_ROOT"
-        node frontend/node_modules/@biomejs/biome/bin/biome check --write --no-errors-on-unmatched scripts .oxlintrc.json "$@"
+        node frontend/node_modules/oxfmt/bin/oxfmt -c .oxfmtrc.json scripts .oxlintrc.json .oxfmtrc.json "$@"
         cd "$DEVENV_ROOT/backend-py"
         uv run --all-packages ruff format --isolated "$DEVENV_ROOT/scripts/toolchain"
       '';
       description = "Format repository scripts and toolchain configuration";
     };
     # auto-fix 系: scripts に直接処理
-    "format-frontend"   = { exec = ''cd "$DEVENV_ROOT/frontend" && nr format''; description = "Biome format (frontend, auto-fix)"; };
-    "format-drizzle"    = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr format''; description = "Biome format (drizzle, auto-fix)"; };
+    "format-frontend"   = { exec = ''cd "$DEVENV_ROOT/frontend" && nr format''; description = "vp fmt / Oxfmt (frontend, auto-fix)"; };
+    "format-drizzle"    = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr format''; description = "vp fmt / Oxfmt (drizzle, auto-fix)"; };
+    "format-cloudflare" = { exec = ''cd "$DEVENV_ROOT/cloudflare" && nr format''; description = "vp fmt / Oxfmt (cloudflare workers, auto-fix)"; };
     "format-backend-py" = { exec = ''cd "$DEVENV_ROOT/backend-py" && uv run ruff format apps packages''; description = "Ruff format (backend-py workspace, auto-fix)"; };
     "format-functions"  = { exec = ''deno fmt "$DEVENV_ROOT/supabase/functions/"''; description = "Deno fmt (edge functions, auto-fix)"; };
 
     # check 系: tasks (format-check:*) の wrapper
-    "format-frontend-check"   = { exec = ''exec devenv tasks run format-check:frontend''; description = "Biome format check (frontend, cached)"; };
-    "format-drizzle-check"    = { exec = ''exec devenv tasks run format-check:drizzle''; description = "Biome format check (drizzle, cached)"; };
+    "format-frontend-check"   = { exec = ''exec devenv tasks run format-check:frontend''; description = "vp fmt --check / Oxfmt (frontend, cached)"; };
+    "format-drizzle-check"    = { exec = ''exec devenv tasks run format-check:drizzle''; description = "vp fmt --check / Oxfmt (drizzle, cached)"; };
+    "format-cloudflare-check" = { exec = ''exec devenv tasks run format-check:cloudflare''; description = "vp fmt --check / Oxfmt (cloudflare workers, cached)"; };
     "format-backend-py-check" = { exec = ''exec devenv tasks run format-check:backend-py''; description = "Ruff format check (backend-py, cached)"; };
     "format-functions-check"  = { exec = ''exec devenv tasks run format-check:functions''; description = "Deno fmt check (edge functions, cached)"; };
 
@@ -2024,6 +2119,7 @@ in
         format-scripts
         format-frontend
         format-drizzle
+        format-cloudflare
         format-backend-py
         format-functions
         tf-fmt
@@ -2042,6 +2138,7 @@ in
     "type-check-frontend"   = { exec = ''exec devenv tasks run type-check:frontend''; description = "TS type check (frontend, cached)"; };
     "type-check-mobile"     = { exec = ''exec devenv tasks run type-check:mobile''; description = "TS type check (mobile, cached)"; };
     "type-check-drizzle"    = { exec = ''exec devenv tasks run type-check:drizzle''; description = "TS type check (drizzle, cached)"; };
+    "type-check-cloudflare" = { exec = ''exec devenv tasks run type-check:cloudflare''; description = "TS type check (cloudflare workers, cached)"; };
     "type-check-backend-py" = { exec = ''exec devenv tasks run type-check:backend-py''; description = "ty type check (backend-py, cached)"; };
     "check-functions"       = { exec = ''exec devenv tasks run type-check:functions''; description = "Deno check (edge functions, cached)"; };
 
@@ -2076,11 +2173,35 @@ in
     "test-backend-py" = { exec = ''cd "$DEVENV_ROOT/backend-py" && uv run --all-packages pytest "$@"''; description = "pytest-xdist (backend-py workspace)"; };
     # pgTAP。Supabase 公式の CI 手順（supabase db start → supabase test db）と同じもの。
     # Refs: https://supabase.com/docs/guides/deployment/ci/testing
-    "test-db"         = { exec = ''supabase test db --local''; description = "pgTAP DB tests"; };
+    "test-db"         = { exec = ''supabase test db''; description = "pgTAP DB tests"; };
     # Edge Functions の Deno テスト。公式の functions-tests ワークフローが
     # `deno test --allow-all` を回すのと同じ位置づけ。
     # Refs: https://supabase.com/docs/guides/deployment/ci/testing
     "test-functions"  = { exec = ''cd "$DEVENV_ROOT/supabase/functions" && exec deno test --allow-all "$@"''; description = "Edge Functions unit tests (Deno)"; };
+    # Workers は workerd 上（@cloudflare/vitest-plugin）で走る。vp は Node で起動する（cf / miniflare は Bun 非対応）。
+    "test-cloudflare" = { exec = ''cd "$DEVENV_ROOT/cloudflare" && exec node node_modules/.bin/vp test run "$@"''; description = "vp test on workerd (cloudflare workers + scripts)"; };
+
+    # ---------- Cloudflare（cloudflare/workers/*。cf CLI が標準。Wrangler 設定ファイルは置かない）----------
+    # cf は Node 専用（Bun ランタイム非対応）。テレメトリは送らない。Wrangler は入れない
+    # （ログは `cf observability tail`、secret は `cf workers secrets` で足りる）。
+    # 名前 → D1 id の解決・マイグレーション・デプロイの順序は cloudflare/scripts/worker.ts が持つ。
+    "cf" = {
+      exec = ''CF_SEND_TELEMETRY=false exec node "$DEVENV_ROOT/cloudflare/node_modules/.bin/cf" "$@"'';
+      description = "Cloudflare cf CLI (run inside cloudflare/workers/<name>)";
+    };
+    "dev-cloudflare" = {
+      exec = ''exec node "$DEVENV_ROOT/cloudflare/scripts/worker.ts" dev "$@"'';
+      description = "cf dev for a Worker after applying local D1 migrations (dev-cloudflare <worker>)";
+    };
+    "migrate-cloudflare" = {
+      exec = ''exec node "$DEVENV_ROOT/cloudflare/scripts/worker.ts" migrate "$@"'';
+      description = "Apply D1 migrations (migrate-cloudflare <worker> --local | --mode <production|staging|dev>)";
+    };
+    # 本番デプロイの正規経路は GitHub Actions（deploy-cloudflare.yml）。ローカルからは --dry-run を基本にする。
+    "deploy-cloudflare" = {
+      exec = ''exec node "$DEVENV_ROOT/cloudflare/scripts/worker.ts" deploy "$@"'';
+      description = "Resolve D1 by name, migrate, build and deploy (deploy-cloudflare <worker> --mode <production|staging|dev> [--dry-run])";
+    };
     # NOTE: `test` という名前は bash 組み込みコマンド（`[` と等価）と衝突し、
     # PATH 上の同名スクリプトより builtin が優先される。CI で `run: test` を呼ぶと
     # 引数なしの builtin `test` が exit 1 を返してジョブが落ちるため、`unit-test`
@@ -2298,7 +2419,7 @@ in
   # Pre-commit hooks（devenv shell 進入時に .git/hooks/ へ自動インストール）
   #
   # 設計方針 (詳細は docs/_research/2026-04-28-devenv-quality-checks.md):
-  #   - **git-hooks.nix のビルトインフックを使う** (`biome.enable = true` 等)
+  #   - **git-hooks.nix のビルトインフックを使う** (`ruff.enable = true` 等)
   #   - 各ビルトインは types_or / files / pass_filenames が適切にプリセット済み
   #   - pass_filenames = true (デフォルト) で **変更ファイルだけ** がツールに渡される
   #     → コミット時の lint が <200ms で完結 (full project lint と段違いに高速)
@@ -2311,27 +2432,23 @@ in
   #    `devenv:enterTest` 側の task を巻き込まなくなった。2.3.1 までは task グラフから外す回避策が要った）。
 
   git-hooks.hooks = {
-    # ----- JS/TS/JSON: Biome (frontend + drizzle 共通) -----
-    # ビルトインの types_or = [ "javascript" "jsx" "ts" "tsx" "json" ]
-    # biome は ancestor lookup で biome.json を見つけるので frontend/ と drizzle/ 両方カバー
+    # ----- JS/TS/JSON/CSS: Oxfmt (frontend / drizzle / cloudflare / scripts 共通) -----
+    # 設定はリポジトリ直下の .oxfmtrc.json 1 つ（各 workspace の vite.config.ts の fmt も同じ JSON を読む）。
     #
-    # NOTE: --write を付けない（check モード）。理由:
-    #   - prek の patch 機構と biome --write の組み合わせで毎回「files were modified」
-    #     と報告されてループする現象が発生する（staged content と working tree が
-    #     一致していても biome が再書き込みするため）。
-    #   - auto-fix は scripts (`lint`, `format`) や IDE 連携で行う。
-    #     pre-commit の役割は「壊れたコードを通さないゲート」で十分。
-    biome = {
+    # NOTE: --check で回す（書き換えない）。prek の patch 機構と --write の組み合わせは
+    #   「files were modified」ループを起こす。auto-fix は `format` script / IDE で行う。
+    workspace-oxfmt = {
       enable = true;
-      # --no-errors-on-unmatched: biome.json で除外されたファイル
-      # (skills-lock.json 等) のみが渡されたケースで exit 1 になるのを抑止。
-      entry = lib.mkForce ''${pkgs.bash}/bin/bash -c 'exec node "$(git rev-parse --show-toplevel)/frontend/node_modules/@biomejs/biome/bin/biome" check --no-errors-on-unmatched "$@"' --'';
+      name = "Oxfmt";
+      files = "^(frontend/|drizzle/|cloudflare/|scripts/)";
+      types_or = [ "javascript" "jsx" "ts" "tsx" "json" "css" ];
+      entry = lib.mkForce ''${pkgs.bash}/bin/bash -c 'cd "$(git rev-parse --show-toplevel)" && exec node frontend/node_modules/oxfmt/bin/oxfmt -c .oxfmtrc.json --check --no-error-on-unmatched-pattern "$@"' --'';
     };
 
     workspace-oxlint = {
       enable = true;
       name = "Oxlint";
-      files = "^(frontend/|drizzle/|scripts/|\\.oxlintrc\\.json$)";
+      files = "^(frontend/|drizzle/|cloudflare/|scripts/|\\.oxlintrc\\.json$)";
       types_or = [ "javascript" "jsx" "ts" "tsx" "json" ];
       entry = lib.mkForce ''${pkgs.bash}/bin/bash -c 'exec node "$(git rev-parse --show-toplevel)/scripts/toolchain/lint-check.mjs" hook "$@"' --'';
     };

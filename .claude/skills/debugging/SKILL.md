@@ -124,7 +124,7 @@ supabase-start            # 単体で叩くと本当のエラーが読める（�
 | Next.js (web) | devenv / native process manager (start.enable=**false**) | `devenv up web` または `dev-web` script |
 | Expo Metro (mobile, non-interactive) | devenv / native process manager (start.enable=**false**) | `devenv up mobile` または `dev-mobile` script |
 | Expo TUI (対話的) | **devenv 外** | `mobile` / `mobile-ios` / `mobile-android` / `mobile-web` script (別ターミナル) |
-| モノレポ全アプリ並列 | **devenv 外** | `frontend` script (`turbo dev`、重い) |
+| モノレポ全アプリ並列 | **devenv 外** | `frontend` script (`vp run -r --parallel dev`、重い) |
 | 軽量起動 | — | `devenv up`（Supabase + backend + storybook、`supabase:start` が `before` で自動先行起動） |
 | 軽量 + 個別アプリ | — | `dev-web` / `dev-mobile` / `dev-all`（preset script） |
 | 任意組み合わせ | — | `devenv up backend storybook web` のように引数で指定 |
@@ -311,8 +311,8 @@ devenv up web                    # web 単独
 dev-web                          # = devenv up backend storybook web (推奨)
 devenv up backend web            # 任意組み合わせ
 
-# Option 2: devenv 外 (turbo dev、モノレポ全アプリ並列起動)
-frontend                         # = cd frontend && turbo dev (重い)
+# Option 2: devenv 外 (vp run、モノレポ全アプリ並列起動)
+frontend                         # = cd frontend && vp run -r --parallel dev (重い)
 
 # ブラウザで確認
 # Next.js:   http://localhost:3000

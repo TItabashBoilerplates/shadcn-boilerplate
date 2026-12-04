@@ -1,6 +1,8 @@
 import type { Update } from '@tauri-apps/plugin-updater'
 import { useCallback, useEffect, useRef, useState } from 'react'
+
 import { isTauriRuntime } from '@/shared/lib/tauri'
+
 import { checkForUpdate, relaunchApp } from '../api/updater'
 import {
   applyDownloadEvent,

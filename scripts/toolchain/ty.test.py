@@ -31,11 +31,11 @@ class TypeCheckingContract(unittest.TestCase):
             ),
             "return": (
                 'def value() -> int:\n    return "bad"\n',
-                "invalid-return-type",
+                "invalid-explicit-return",
             ),
             "optional": (
                 "def value(data: str | None) -> str:\n    return data.upper()\n",
-                "unresolved-attribute",
+                "missing-union-attribute",
             ),
             "generic": (
                 'values: list[int] = ["bad"]\n',
@@ -50,7 +50,7 @@ class TypeCheckingContract(unittest.TestCase):
                     "class Base:\n    def value(self) -> int: return 1\n"
                     'class Child(Base):\n    def value(self) -> str: return "bad"\n'
                 ),
-                "invalid-method-override",
+                "incompatible-method-override",
             ),
             "pydantic": (
                 (
@@ -64,7 +64,7 @@ class TypeCheckingContract(unittest.TestCase):
                     "from typing import Any\ndef value(data: Any) -> int:\n"
                     "    return data\n"
                 ),
-                "unsound-return-statement",
+                "unsound-return",
             ),
         }
         for name, (source, diagnostic) in cases.items():

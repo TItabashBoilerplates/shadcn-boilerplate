@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+
 import { createServerClient as createClient } from '@/shared/lib/supabase'
 
 /**

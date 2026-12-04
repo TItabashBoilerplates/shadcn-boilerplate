@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Box, Text } from '@workspace/native-ui/components'
+
 import { UpdateAvailableNotice } from './UpdateAvailableNotice'
 
 /**

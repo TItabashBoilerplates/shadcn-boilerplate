@@ -27,55 +27,53 @@
  *   node scripts/e2e/shots.mjs [--dir <results>]
  */
 
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
 
-const args = process.argv.slice(2);
-const watch = args.includes("--watch");
-const reset = args.includes("--reset");
-const dirIndex = args.indexOf("--dir");
+const args = process.argv.slice(2)
+const watch = args.includes('--watch')
+const reset = args.includes('--reset')
+const dirIndex = args.indexOf('--dir')
 const ROOT =
-	process.env.DEVENV_ROOT ??
-	execFileSync("git", ["rev-parse", "--show-toplevel"], {
-		encoding: "utf8",
-	}).trim();
+  process.env.DEVENV_ROOT ??
+  execFileSync('git', ['rev-parse', '--show-toplevel'], {
+    encoding: 'utf8',
+  }).trim()
 const RESULTS =
-	dirIndex >= 0
-		? path.resolve(args[dirIndex + 1])
-		: path.join(ROOT, "e2e-results", "maestro");
-const SHOTS = path.join(RESULTS, "shots");
-const STATE = path.join(SHOTS, ".sources.json");
+  dirIndex >= 0 ? path.resolve(args[dirIndex + 1]) : path.join(ROOT, 'e2e-results', 'maestro')
+const SHOTS = path.join(RESULTS, 'shots')
+const STATE = path.join(SHOTS, '.sources.json')
 
-const seen = new Set();
-let sequence = 0;
+const seen = new Set()
+let sequence = 0
 
 // ---------------------------------------------------------------- 収集
 
 /** RESULTS 配下の PNG を、mtime の昇順（= 撮られた順）で列挙する */
 function findScreenshots() {
-	const found = [];
-	const walk = (dir) => {
-		let entries;
-		try {
-			entries = fs.readdirSync(dir, { withFileTypes: true });
-		} catch {
-			return;
-		}
-		for (const entry of entries) {
-			const full = path.join(dir, entry.name);
-			if (entry.isDirectory()) {
-				if (full !== SHOTS) walk(full);
-			} else if (entry.name.endsWith(".png")) {
-				found.push(full);
-			}
-		}
-	};
-	walk(RESULTS);
-	return found
-		.map((file) => ({ file, mtime: fs.statSync(file).mtimeMs }))
-		.sort((a, b) => a.mtime - b.mtime)
-		.map((entry) => entry.file);
+  const found = []
+  const walk = (dir) => {
+    let entries
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (full !== SHOTS) walk(full)
+      } else if (entry.name.endsWith('.png')) {
+        found.push(full)
+      }
+    }
+  }
+  walk(RESULTS)
+  return found
+    .map((file) => ({ file, mtime: fs.statSync(file).mtimeMs }))
+    .sort((a, b) => a.mtime - b.mtime)
+    .map((entry) => entry.file)
 }
 
 /**
@@ -87,160 +85,151 @@ function findScreenshots() {
  *   一目で分かるよう `FAILED-` を付ける。
  */
 function flatName(source) {
-	const base = path.basename(source, ".png");
-	sequence += 1;
-	const seq = String(sequence).padStart(3, "0");
-	const failure = base.match(/^screenshot-.*?-\((.+)\)$/);
-	if (failure) {
-		return `${seq}-FAILED-${failure[1].replace(/[^\w.-]+/g, "-")}.png`;
-	}
-	return `${seq}-${base}.png`;
+  const base = path.basename(source, '.png')
+  sequence += 1
+  const seq = String(sequence).padStart(3, '0')
+  const failure = base.match(/^screenshot-.*?-\((.+)\)$/)
+  if (failure) {
+    return `${seq}-FAILED-${failure[1].replace(/[^\w.-]+/g, '-')}.png`
+  }
+  return `${seq}-${base}.png`
 }
 
 function collect({ quiet = false } = {}) {
-	const fresh = [];
-	for (const source of findScreenshots()) {
-		if (seen.has(source)) continue;
-		// 書き込み途中のファイルを掴まない（サイズ 0 は次の周回に回す）
-		let size = 0;
-		try {
-			size = fs.statSync(source).size;
-		} catch {
-			continue;
-		}
-		if (size === 0) continue;
-		seen.add(source);
-		const target = path.join(SHOTS, flatName(source));
-		fs.copyFileSync(source, target);
-		fresh.push(target);
-		if (!quiet) process.stdout.write(`${target}\n`);
-	}
-	if (fresh.length > 0) {
-		fs.writeFileSync(STATE, JSON.stringify([...seen]));
-	}
-	return fresh;
+  const fresh = []
+  for (const source of findScreenshots()) {
+    if (seen.has(source)) continue
+    // 書き込み途中のファイルを掴まない（サイズ 0 は次の周回に回す）
+    let size = 0
+    try {
+      size = fs.statSync(source).size
+    } catch {
+      continue
+    }
+    if (size === 0) continue
+    seen.add(source)
+    const target = path.join(SHOTS, flatName(source))
+    fs.copyFileSync(source, target)
+    fresh.push(target)
+    if (!quiet) process.stdout.write(`${target}\n`)
+  }
+  if (fresh.length > 0) {
+    fs.writeFileSync(STATE, JSON.stringify([...seen]))
+  }
+  return fresh
 }
 
 // ---------------------------------------------------------------- storyboard
 
 /** `commands-(<Flow name>).json` を読み、フローごとのステップ列を返す */
 function readFlows() {
-	const flows = [];
-	for (const entry of fs.readdirSync(RESULTS, { withFileTypes: true })) {
-		if (
-			!entry.isDirectory() ||
-			entry.name === "shots" ||
-			entry.name === "screenshots"
-		)
-			continue;
-		const session = path.join(RESULTS, entry.name);
-		for (const file of fs.readdirSync(session)) {
-			const match = file.match(/^commands-\((.+)\)\.json$/);
-			if (!match) continue;
-			let commands = [];
-			try {
-				commands = JSON.parse(
-					fs.readFileSync(path.join(session, file), "utf8"),
-				);
-			} catch {
-				commands = [];
-			}
-			flows.push({
-				name: match[1],
-				mtime: fs.statSync(path.join(session, file)).mtimeMs,
-				commands: Array.isArray(commands) ? commands : [],
-			});
-		}
-	}
-	return flows.sort((a, b) => a.mtime - b.mtime);
+  const flows = []
+  for (const entry of fs.readdirSync(RESULTS, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === 'shots' || entry.name === 'screenshots') continue
+    const session = path.join(RESULTS, entry.name)
+    for (const file of fs.readdirSync(session)) {
+      const match = file.match(/^commands-\((.+)\)\.json$/)
+      if (!match) continue
+      let commands = []
+      try {
+        commands = JSON.parse(fs.readFileSync(path.join(session, file), 'utf8'))
+      } catch {
+        commands = []
+      }
+      flows.push({
+        name: match[1],
+        mtime: fs.statSync(path.join(session, file)).mtimeMs,
+        commands: Array.isArray(commands) ? commands : [],
+      })
+    }
+  }
+  return flows.sort((a, b) => a.mtime - b.mtime)
 }
 
 /** commands の 1 エントリを「人が読める 1 行」にする */
 function describe(entry) {
-	const command = entry.command ?? {};
-	const key = Object.keys(command).find((k) => k.endsWith("Command"));
-	const status = entry.metadata?.status ?? "";
-	if (!key) return { label: "step", status, shot: null };
-	const body = command[key] ?? {};
-	const kind = key.replace(/Command$/, "");
-	const shot = kind === "takeScreenshot" ? (body.path ?? null) : null;
-	const detail =
-		body.label ??
-		body.text ??
-		body.path ??
-		body.link ??
-		body.selector?.textRegex ??
-		body.selector?.idRegex ??
-		body.condition?.visible?.textRegex ??
-		body.sourceDescription?.split("/").pop() ??
-		body.config?.name ??
-		"";
-	return { label: detail ? `${kind}: ${detail}` : kind, status, shot };
+  const command = entry.command ?? {}
+  const key = Object.keys(command).find((k) => k.endsWith('Command'))
+  const status = entry.metadata?.status ?? ''
+  if (!key) return { label: 'step', status, shot: null }
+  const body = command[key] ?? {}
+  const kind = key.replace(/Command$/, '')
+  const shot = kind === 'takeScreenshot' ? (body.path ?? null) : null
+  const detail =
+    body.label ??
+    body.text ??
+    body.path ??
+    body.link ??
+    body.selector?.textRegex ??
+    body.selector?.idRegex ??
+    body.condition?.visible?.textRegex ??
+    body.sourceDescription?.split('/').pop() ??
+    body.config?.name ??
+    ''
+  return { label: detail ? `${kind}: ${detail}` : kind, status, shot }
 }
 
 function dataUri(file) {
-	return `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
+  return `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`
 }
 
 function escapeHtml(value) {
-	return String(value)
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 function buildStoryboard() {
-	const shots = fs
-		.readdirSync(SHOTS)
-		.filter((name) => name.endsWith(".png"))
-		.sort();
-	const flows = readFlows();
+  const shots = fs
+    .readdirSync(SHOTS)
+    .filter((name) => name.endsWith('.png'))
+    .sort()
+  const flows = readFlows()
 
-	/** スクショ名 → 平置きファイル名（`NNN-` 接頭辞つき）の逆引き */
-	const shotFile = (name) =>
-		shots.find((file) => file.replace(/^\d{3}-/, "") === `${name}.png`) ?? null;
-	/** 失敗スクショはフロー名から引く */
-	const failureFile = (flowName) =>
-		shots.find((file) =>
-			file.includes(`FAILED-${flowName.replace(/[^\w.-]+/g, "-")}`),
-		) ?? null;
+  /** スクショ名 → 平置きファイル名（`NNN-` 接頭辞つき）の逆引き */
+  const shotFile = (name) =>
+    shots.find((file) => file.replace(/^\d{3}-/, '') === `${name}.png`) ?? null
+  /** 失敗スクショはフロー名から引く */
+  const failureFile = (flowName) =>
+    shots.find((file) => file.includes(`FAILED-${flowName.replace(/[^\w.-]+/g, '-')}`)) ?? null
 
-	const sections = flows
-		.map((flow) => {
-			const failed = flow.commands.some(
-				(c) => String(c.metadata?.status ?? "").toUpperCase() === "FAILED",
-			);
-			const rows = flow.commands
-				.map((entry) => {
-					const { label, status, shot } = describe(entry);
-					const tone = String(status).toUpperCase();
-					const file = shot ? shotFile(shot) : null;
-					const image = file
-						? `<img loading="lazy" alt="${escapeHtml(shot)}" src="${dataUri(path.join(SHOTS, file))}">`
-						: "";
-					return `<li class="step ${tone.toLowerCase()}">
-  <span class="badge">${tone || "—"}</span><code>${escapeHtml(label)}</code>
-  ${image ? `<figure>${image}<figcaption>${escapeHtml(file)}</figcaption></figure>` : ""}
-</li>`;
-				})
-				.join("\n");
+  const sections = flows
+    .map((flow) => {
+      const failed = flow.commands.some(
+        (c) => String(c.metadata?.status ?? '').toUpperCase() === 'FAILED'
+      )
+      const rows = flow.commands
+        .map((entry) => {
+          const { label, status, shot } = describe(entry)
+          const tone = String(status).toUpperCase()
+          const file = shot ? shotFile(shot) : null
+          const image = file
+            ? `<img loading="lazy" alt="${escapeHtml(shot)}" src="${dataUri(path.join(SHOTS, file))}">`
+            : ''
+          return `<li class="step ${tone.toLowerCase()}">
+  <span class="badge">${tone || '—'}</span><code>${escapeHtml(label)}</code>
+  ${image ? `<figure>${image}<figcaption>${escapeHtml(file)}</figcaption></figure>` : ''}
+</li>`
+        })
+        .join('\n')
 
-			const failShot = failed ? failureFile(flow.name) : null;
-			const failBlock = failShot
-				? `<div class="failure"><h3>失敗した時点の画面</h3><figure><img alt="failure" src="${dataUri(path.join(SHOTS, failShot))}"><figcaption>${escapeHtml(failShot)}</figcaption></figure></div>`
-				: "";
+      const failShot = failed ? failureFile(flow.name) : null
+      const failBlock = failShot
+        ? `<div class="failure"><h3>失敗した時点の画面</h3><figure><img alt="failure" src="${dataUri(path.join(SHOTS, failShot))}"><figcaption>${escapeHtml(failShot)}</figcaption></figure></div>`
+        : ''
 
-			return `
-<section class="flow ${failed ? "failed" : "passed"}">
-  <h2>${escapeHtml(flow.name)} <span class="verdict">${failed ? "FAILED" : "PASSED"}</span></h2>
+      return `
+<section class="flow ${failed ? 'failed' : 'passed'}">
+  <h2>${escapeHtml(flow.name)} <span class="verdict">${failed ? 'FAILED' : 'PASSED'}</span></h2>
   ${failBlock}
   <ol class="steps">${rows}</ol>
-</section>`;
-		})
-		.join("\n");
+</section>`
+    })
+    .join('\n')
 
-	const html = `<title>Maestro Storyboard</title>
+  const html = `<title>Maestro Storyboard</title>
 <style>
   :root { color-scheme: light dark; --bg:#fff; --fg:#141414; --muted:#6b6b6b; --line:#e4e4e4; --ok:#0a7a5a; --ng:#c62828; --card:#fafafa; }
   @media (prefers-color-scheme: dark) {
@@ -275,36 +264,34 @@ function buildStoryboard() {
   <p class="meta">${flows.length} flows · ${shots.length} screenshots · ${new Date().toISOString()}</p>
 </header>
 ${sections || '<p class="empty">結果がまだありません。</p>'}
-`;
+`
 
-	const out = path.join(RESULTS, "storyboard.html");
-	fs.writeFileSync(out, html);
-	return { out, flows: flows.length, shots: shots.length };
+  const out = path.join(RESULTS, 'storyboard.html')
+  fs.writeFileSync(out, html)
+  return { out, flows: flows.length, shots: shots.length }
 }
 
 // ---------------------------------------------------------------- main
-fs.mkdirSync(RESULTS, { recursive: true });
-if (reset && fs.existsSync(SHOTS))
-	fs.rmSync(SHOTS, { recursive: true, force: true });
-fs.mkdirSync(SHOTS, { recursive: true });
+fs.mkdirSync(RESULTS, { recursive: true })
+if (reset && fs.existsSync(SHOTS)) fs.rmSync(SHOTS, { recursive: true, force: true })
+fs.mkdirSync(SHOTS, { recursive: true })
 
 for (const name of fs.readdirSync(SHOTS)) {
-	const match = name.match(/^(\d{3})-/);
-	if (match) sequence = Math.max(sequence, Number(match[1]));
+  const match = name.match(/^(\d{3})-/)
+  if (match) sequence = Math.max(sequence, Number(match[1]))
 }
 if (fs.existsSync(STATE)) {
-	for (const source of JSON.parse(fs.readFileSync(STATE, "utf8")))
-		seen.add(source);
+  for (const source of JSON.parse(fs.readFileSync(STATE, 'utf8'))) seen.add(source)
 }
 
 if (watch) {
-	process.stdout.write(`# watching ${RESULTS}\n`);
-	collect();
-	setInterval(() => collect(), 1000);
+  process.stdout.write(`# watching ${RESULTS}\n`)
+  collect()
+  setInterval(() => collect(), 1000)
 } else {
-	collect({ quiet: true });
-	const summary = buildStoryboard();
-	process.stdout.write(
-		`storyboard: ${summary.out} (${summary.flows} flows, ${summary.shots} screenshots)\n`,
-	);
+  collect({ quiet: true })
+  const summary = buildStoryboard()
+  process.stdout.write(
+    `storyboard: ${summary.out} (${summary.flows} flows, ${summary.shots} screenshots)\n`
+  )
 }

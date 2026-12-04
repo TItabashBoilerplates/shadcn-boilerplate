@@ -8,7 +8,8 @@
  * 逆に**例外を投げると起動時のクラッシュになり、方針が読めないという理由だけで
  * アプリ全体が使えなくなる**。それは強制アップデートより悪い。
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+
 import { fetchReleasePolicy } from './fetchReleasePolicy'
 
 const row = {

@@ -158,6 +158,7 @@ devenv tasks run -P staging deploy:supabase   # link → config push → buckets
 | Vercel（1 project。web + api の services） | push | **Vercel の git 連携**（`vercel_project.git_repository` が接続済み。追加作業なし） |
 | Drizzle マイグレーション | push（`drizzle/**`） | `.github/workflows/migrate.yml` |
 | Supabase config / functions / buckets | push（`supabase/**`） | `.github/workflows/deploy-supabase.yml` |
+| Cloudflare Workers（`platform` に cloudflare を含む場合） | push（`cloudflare/**`）。PR は dry-run | `.github/workflows/deploy-cloudflare.yml` |
 
 CI が必要とする値の供給は、**性質で保管先が分かれる**（`.claude/rules/env-naming.md` §3.1）:
 
@@ -166,6 +167,8 @@ CI が必要とする値の供給は、**性質で保管先が分かれる**（`
 | `SUPABASE_PROJECT_REF` | **非機密**（`https://<ref>.supabase.co` として公開される） | **Terraform → GitHub Environment variable** | `vars.SUPABASE_PROJECT_REF` |
 | `SUPABASE_ACCESS_TOKEN` | **シークレット** | **Doppler → GitHub sync**（`doppler` MCP で投入） | `secrets.SUPABASE_ACCESS_TOKEN`（読み替え不要） |
 | `MIGRATE_POSTGRES_URL` | シークレット | Doppler → GitHub sync（`infra-deploy` が投入） | `secrets.MIGRATE_POSTGRES_URL`（migrate.yml） |
+| `CLOUDFLARE_ACCOUNT_ID` | **非機密**（API の URL に載る識別子） | **Terraform → GitHub Environment variable**（tfvars の `cloudflare_account_id`。repository variable。環境は cf の `--mode` で分ける） | `vars.CLOUDFLARE_ACCOUNT_ID`（deploy-cloudflare.yml） |
+| `CLOUDFLARE_API_TOKEN` | シークレット | Doppler → GitHub sync（`doppler` MCP で投入） | `secrets.CLOUDFLARE_API_TOKEN`（読み替え不要） |
 
 > ⚠️ **migration の接続先を `POSTGRES_URL` という名前で Doppler に置かない。** その名前は
 > Vercel Marketplace の Supabase 連携が **Vercel に**注入するアプリ実行時用の値

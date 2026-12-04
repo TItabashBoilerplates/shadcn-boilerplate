@@ -1,5 +1,6 @@
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils'
 import { View, type ViewProps } from 'react-native'
+
 import { boxStyle } from './variants'
 
 type BoxProps = ViewProps & VariantProps<typeof boxStyle> & { className?: string }

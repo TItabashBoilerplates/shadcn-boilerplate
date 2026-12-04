@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+
 import { APP_NAME } from '@/shared/config/app'
 
 /**

@@ -38,7 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       UV_CACHE_DIR: /tmp/uv-cache
-      TURBO_CACHE_DIR: ${{ github.workspace }}/frontend/.turbo/cache
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
@@ -107,16 +106,6 @@ jobs:
           # 古いツリーが延々と再利用され続ける。
           # exact key のみにすれば miss 時は空 → 下の Sync step が本物の install を行う。
       # 版は .github/actions/install-devenv が固定する（devenv.yaml の require_version と対）。
-      # Job ごとに保存し、同 commit / 過去 commit の結果は共有復元する。
-      # タスク自身の content hash が入力・環境差分を判定する。venv/node_modules は含めない。
-      - name: Cache Turbo task results
-        uses: actions/cache@v6
-        with:
-          path: frontend/.turbo/cache
-          key: turbo-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/bun.lock', 'frontend/turbo.json', 'devenv.lock') }}-${{ github.sha }}-${{ github.job }}
-          restore-keys: |
-            turbo-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/bun.lock', 'frontend/turbo.json', 'devenv.lock') }}-${{ github.sha }}-
-            turbo-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/bun.lock', 'frontend/turbo.json', 'devenv.lock') }}-
       - uses: ./.github/actions/install-devenv
       # ⚠️ この step は消さないこと（install を確実に走らせる唯一の場所）。
       #
@@ -289,8 +278,6 @@ jobs:
   storybook-smoke:
     name: Storybook Smoke (全ストーリーが描画されるか)
     runs-on: ubuntu-latest
-    env:
-      TURBO_CACHE_DIR: ${{ github.workspace }}/frontend/.turbo/cache
     # ここが守るのは「ビルドは通るのに描画されない」という壊れ方。
     # lint / type-check / unit-test では**原理的に検知できない**ので独立ジョブにする
     # （.claude/rules/ui-testing.md / .claude/skills/storybook/SKILL.md）。
@@ -325,16 +312,6 @@ jobs:
             frontend/tooling/*/node_modules
             drizzle/node_modules
           key: v2-${{ runner.os }}-node-modules-${{ hashFiles('frontend/bun.lock', 'drizzle/bun.lock') }}
-      # Job ごとに保存し、同 commit / 過去 commit の結果は共有復元する。
-      # タスク自身の content hash が入力・環境差分を判定する。venv/node_modules は含めない。
-      - name: Cache Turbo task results
-        uses: actions/cache@v6
-        with:
-          path: frontend/.turbo/cache
-          key: turbo-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/bun.lock', 'frontend/turbo.json', 'devenv.lock') }}-${{ github.sha }}-${{ github.job }}
-          restore-keys: |
-            turbo-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/bun.lock', 'frontend/turbo.json', 'devenv.lock') }}-${{ github.sha }}-
-            turbo-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/bun.lock', 'frontend/turbo.json', 'devenv.lock') }}-
       # 版は .github/actions/install-devenv が固定する（devenv.yaml の require_version と対）。
       - uses: ./.github/actions/install-devenv
       # ci-check job と同じ理由（execIfModified による install の skip）。

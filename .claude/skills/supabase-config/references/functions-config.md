@@ -77,7 +77,7 @@ verify_jwt = true
 
 ```makefile
 # 旧（分散管理）
-supabase functions deploy stripe-webhooks --no-verify-jwt --project-ref $$SUPABASE_PROJECT_REF
+supabase functions deploy stripe-webhooks --no-verify-jwt --remote=$$SUPABASE_PROJECT_REF --yes
 
 # 新（config.toml に集約）
 # [functions.stripe-webhooks] verify_jwt = false
@@ -125,16 +125,16 @@ deno_version = 2
 
 ```bash
 # 単一
-supabase secrets set STRIPE_SECRET_KEY=sk_live_... --project-ref $REF
+supabase secrets set STRIPE_SECRET_KEY=sk_live_... --remote=$REF --yes
 
 # env-file
-supabase secrets set --env-file env/.env.secrets --project-ref $REF
+supabase secrets set --env-file env/.env.secrets --remote=$REF --yes
 
 # リスト
-supabase secrets list --project-ref $REF
+supabase secrets list --remote=$REF
 
 # 削除
-supabase secrets unset STRIPE_SECRET_KEY --project-ref $REF
+supabase secrets unset STRIPE_SECRET_KEY --remote=$REF --yes
 ```
 
 ### Function 内で参照
@@ -216,7 +216,7 @@ import_map = "./functions/my-function/import_map.json"
 ### 一括
 
 ```bash
-supabase functions deploy --project-ref $REF
+supabase functions deploy --remote=$REF --yes
 ```
 
 `[functions.<name>].enabled = false` の Function は自動スキップ。
@@ -224,7 +224,7 @@ supabase functions deploy --project-ref $REF
 ### 個別
 
 ```bash
-supabase functions deploy polar-webhooks --project-ref $REF
+supabase functions deploy polar-webhooks --remote=$REF --yes
 ```
 
 `--no-verify-jwt` フラグは **`config.toml` の `verify_jwt = false` と重複**。どちらか一方に寄せる（`config.toml` 推奨）。

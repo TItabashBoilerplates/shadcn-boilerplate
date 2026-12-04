@@ -1,5 +1,6 @@
 import * as Application from 'expo-application'
 import { Linking, Platform } from 'react-native'
+
 import type { AppPlatform } from '../model/types'
 
 /**

@@ -140,7 +140,7 @@ site_url = "https://dev.example.com"
 | ephemeral / persistent branch | config.toml が丸ごと同期（Auth / API 含む。`[remotes.*]` 必須） |
 | **production** | **migrations / Edge Functions / Storage buckets のみ**。Auth / API / seed は無視 |
 
-→ 本リポジトリは **GitHub 連携を使わず `supabase config push --project-ref <ref>` で反映**する
+→ 本リポジトリは **GitHub 連携を使わず `supabase config push --remote=<ref> --yes` で反映**する
 （`infra-deploy <app>`）。`.claude/rules/supabase-config.md` §1 を参照。
 
 ---

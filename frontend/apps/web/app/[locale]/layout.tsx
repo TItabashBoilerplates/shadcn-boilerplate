@@ -2,14 +2,16 @@ import { AuthProvider } from '@workspace/auth'
 import { OneSignalProvider } from '@workspace/onesignal'
 import { QueryProvider } from '@workspace/query'
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
+import { Geist, Geist_Mono } from 'next/font/google'
+import { notFound } from 'next/navigation'
+
 import { CookieConsentBanner } from '@/features/cookie-consent'
 import { APP_URL } from '@/shared/config/app'
 import { routing } from '@/shared/config/i18n'
 import { AnalyticsIdentity } from '@/shared/lib/analytics'
+
 import '@/app/styles/globals.css'
 
 const geistSans = Geist({

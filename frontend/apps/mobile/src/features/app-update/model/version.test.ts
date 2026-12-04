@@ -5,7 +5,8 @@
  * 方針: **比較できないものは `null` を返す**。呼び出し側はそれをフェイルオープン
  * （＝ブロックしない）に倒す。版が読めないという理由でアプリを止めてはならない。
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
+
 import { compareVersions, parseVersion } from './version'
 
 describe('parseVersion', () => {

@@ -6,6 +6,7 @@ import { Label } from '@workspace/ui/components/label'
 import { Mail } from 'lucide-react'
 import { useLocale } from 'next-intl'
 import { useActionState, useState } from 'react'
+
 import { signInWithOtp } from '../api'
 import type { AuthFormState, LoginFormProps } from '../model/types'
 

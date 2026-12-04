@@ -7,6 +7,7 @@
  */
 
 import { useShallow } from 'zustand/shallow'
+
 import { useAuthStore } from '../store/authStore'
 
 /**

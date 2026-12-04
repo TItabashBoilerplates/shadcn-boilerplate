@@ -37,7 +37,7 @@ This is a full-stack application boilerplate with a multi-platform frontend and 
 This project uses an **independent monorepo structure without a root package.json**:
 
 - **`drizzle/`**: Database schema management (independent package, Bun)
-- **`frontend/`**: Next.js 16 + Expo monorepo (Bun workspace, Turbo build system)
+- **`frontend/`**: Next.js 16 + Expo monorepo (Bun workspace, Vite+ toolchain)
 - **`backend-py/`**: Python FastAPI (uv, independent)
 
 Each directory has its own dependencies and node_modules/, cleanly separated.
@@ -85,7 +85,7 @@ The frontend monorepo (`frontend/packages/`) contains the following shared packa
 
 Unified code quality management across all projects:
 
-- **Frontend & Drizzle**: Biome (fast ESLint + Prettier alternative)
+- **Frontend / Drizzle / Cloudflare**: Vite+（Oxlint / Oxfmt / Vitest。設定はルートの `.oxlintrc.json` / `.oxfmtrc.json`）
 - **Backend Python**: Ruff (lint) + MyPy (type check)
 - **Edge Functions**: Deno native tools
 - **Unified Commands**: `lint`, `format`, `ci-check` (devenv scripts on PATH)
@@ -109,7 +109,7 @@ By adopting these environments, we can ensure efficient development and maintain
 - **UI Framework (Web)**: shadcn/ui + MagicUI components built on Radix UI with TailwindCSS 4
 - **UI Framework (Mobile)**: gluestack-ui components with NativeWind 5 (TailwindCSS for React Native)
 - **Tech Stack**: React 19, TypeScript, Bun package manager
-- **Build System**: Turbo for monorepo management
+- **Task Runner**: Vite Task (`vp run`) for monorepo tasks
 
 ### Backend Architecture
 
@@ -145,7 +145,7 @@ By adopting these environments, we can ensure efficient development and maintain
 
 | ツール | 用途 |
 |--------|------|
-| Node.js 24 | Frontend, Drizzle |
+| Node.js 26 | Frontend, Drizzle |
 | Python 3.14 | Backend |
 | Deno | Edge Functions |
 | Bun | Frontend パッケージ管理 |
@@ -360,13 +360,13 @@ frontendApps = {
 
 事前に `frontend/apps/<name>/package.json` に `dev` (Next.js 系) または `start` (Expo 系) script が定義されていることが前提。
 
-### モノレポ全アプリの一括起動 (turbo dev、devenv 外)
+### モノレポ全アプリの一括起動 (vp run、devenv 外)
 
 ```bash
-frontend       # `cd frontend && turbo dev` (web + mobile を並列起動、重い)
+frontend       # `cd frontend && vp run -r --parallel dev` (web + mobile を並列起動、重い)
 ```
 
-`dev-all` は backend + storybook + 各アプリを **devenv の TUI で個別管理**。`frontend` script は **devenv 外で turbo dev** を 1 プロセスとして起動。用途で使い分け。
+`dev-all` は backend + storybook + 各アプリを **devenv の TUI で個別管理**。`frontend` script は **devenv 外で `vp run -r --parallel dev`** を 1 プロセスとして起動。用途で使い分け。
 
 ### Frontend Development (Mobile)
 
@@ -433,24 +433,24 @@ type-check     # Type check all projects
 ci-check       # CI gate (lint + format-check + type-check)
 ```
 
-#### Frontend Specific (Biome)
+#### Frontend Specific (Vite+)
 
 ```bash
-lint-frontend           # Biome lint (auto-fix)
-lint-frontend-ci        # Biome lint (CI, no fix)
-format-frontend         # Biome format (auto-fix)
-format-frontend-check   # Biome format check
+lint-frontend           # vp lint + app FSD lint (auto-fix)
+lint-frontend-ci        # vp lint (CI, no fix)
+format-frontend         # vp fmt (auto-fix)
+format-frontend-check   # vp fmt --check
 type-check-frontend     # TypeScript type check
 lint-fsd                # FSD boundary check (web + mobile)
 ```
 
-#### Drizzle Specific (Biome)
+#### Drizzle Specific (Vite+)
 
 ```bash
-lint-drizzle            # Biome lint (auto-fix)
-lint-drizzle-ci         # Biome lint (CI, no fix)
-format-drizzle          # Biome format (auto-fix)
-format-drizzle-check    # Biome format check
+lint-drizzle            # vp lint (auto-fix)
+lint-drizzle-ci         # vp lint (CI, no fix)
+format-drizzle          # vp fmt (auto-fix)
+format-drizzle-check    # vp fmt --check
 ```
 
 #### Backend Python Specific (Ruff + MyPy)
@@ -588,13 +588,13 @@ For details, see `.claude/skills/supabase/deploy.md`.
 
 ## Code Quality
 
-- **Frontend**: Biome for linting and formatting (all-in-one toolchain, replaces ESLint + Prettier), TypeScript strict mode
+- **Frontend**: Vite+ — Oxlint (lint), Oxfmt (format), Vitest (test); TypeScript strict mode
 - **Backend**: Ruff for linting (line length: 88), MyPy for type checking
 - **Edge Functions**: Deno native tools, `npm:` prefix for dependencies (not JSR or HTTP imports)
 - **UI Design (Web)**: shadcn/ui + MagicUI components (Radix UI) with TailwindCSS 4 and CSS variables
 - **UI Design (Mobile)**: gluestack-ui components with NativeWind 5
 - **Package Manager**: [ni](https://github.com/antfu-collective/ni) (abstraction layer using Bun internally)
-- **Build System**: Turbo for efficient monorepo builds
+- **Task Runner**: Vite Task (`vp run`) for monorepo builds
 
 ## Architecture Patterns
 
@@ -620,7 +620,7 @@ The project includes integrations for:
 - **[Drizzle ORM](https://orm.drizzle.team/)**: TypeScript ORM with declarative schema management
 - **[FastAPI](https://fastapi.tiangolo.com/)**: Python backend framework
 - **[Bun](https://bun.sh/)**: Fast package manager and JavaScript runtime
-- **[Turbo](https://turbo.build/)**: High-performance build system for monorepos
+- **[Vite+](https://viteplus.dev/)**: Unified JS/TS toolchain (Oxlint / Oxfmt / Vitest / Vite Task)
 - **[Docker](https://docker.com/)**: Used for Supabase local environment
 - **[devenv](https://devenv.sh/)**: Nix-based development environment with process management (replaces Docker for backend/frontend services)
 - **[OneSignal](https://onesignal.com/)**: Push notification service

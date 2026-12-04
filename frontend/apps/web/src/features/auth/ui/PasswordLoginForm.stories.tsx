@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
+
 import { PasswordLoginForm } from './PasswordLoginForm'
 import { errorAction, idleAction, pendingAction } from './storyActions'
 

@@ -19,7 +19,7 @@ mcp-server = { workspace = true }
 dev = [
     # Linting & Formatting & Type Checking
     "ruff",
-    "ty==0.0.98",
+    "ty==1.1.0",
 
     # Testing
     "pytest",
@@ -102,7 +102,7 @@ include = ["apps/api/src", "apps/mcp/src", "packages/core/src"]
 dynamic-function-decorator-return = "error"
 missing-type-argument = "error"
 possibly-unresolved-reference = "warn"
-unsound-return-statement = "error"
+unsound-return = "error"
 
 # ---------- pytest ----------
 # src-layout + editable install (uv sync --all-packages) の組み合わせで動くため、

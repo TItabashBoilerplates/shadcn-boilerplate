@@ -2,15 +2,11 @@
   "name": "@workspace/tsc",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "bin": {
     "workspace-tsc": "./bin.mjs"
   },
+  "type": "module",
   "exports": {
     "./resolve": "./resolve.mjs"
-  },
-  "scripts": {
-    "lint:ci": "oxlint --no-error-on-unmatched-pattern .",
-    "lint": "oxlint --no-error-on-unmatched-pattern --fix ."
   }
 }

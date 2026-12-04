@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Text, VStack } from '@workspace/native-ui/components'
+
 import { CollapsibleSection } from './CollapsibleSection'
 
 /**

@@ -123,7 +123,7 @@ content_path = "./supabase/templates/email/email_change.html"
 ### 反映タイミング
 
 - **ローカル / セルフホスト**: `config.toml` の `content_path` がそのまま適用される。**`config.toml` やテンプレート変更後は `supabase stop && supabase start`（= `stop && supabase-start`）で再起動**しないと反映されない。
-- **本番（hosted）**: **GitHub Actions から `supabase config push --project-ref <ref>` で反映**する（本リポジトリ方針）。Dashboard での手動コピペ運用はしない。
+- **本番（hosted）**: **GitHub Actions から `supabase config push --remote=<ref> --yes` で反映**する（本リポジトリ方針）。Dashboard での手動コピペ運用はしない。
   > ⚠️ **GitHub 連携（config 同期）に委譲してはならない。** 公式は production への適用対象を
   > 「New migrations are applied, Edge Functions declared in `config.toml` are deployed,
   > Storage buckets declared in `config.toml` are deployed」と定義し、
@@ -226,6 +226,6 @@ secret = "abc123"
 - Supabase のサービス設定は **`config.toml` に集約**（DB のみ Drizzle 例外）。
 - メールテンプレートは **`supabase/templates/email/*.html` + `[auth.email.template.*]` の `content_path`** で Git 管理。
 - Secret は **`env()`**。Dashboard 手動変更は **禁止**。
-- 本番反映は **`supabase config push --project-ref <ref>`**（`infra-deploy` / `deploy:supabase`）。
+- 本番反映は **`supabase config push --remote=<ref> --yes`**（`infra-deploy` / `deploy:supabase`）。
   **GitHub 連携に委譲しない**（production では Auth / API が無視されるため。§1 参照）。
   フォールバックが必要なときは**ユーザーに判断をあおぐ**。

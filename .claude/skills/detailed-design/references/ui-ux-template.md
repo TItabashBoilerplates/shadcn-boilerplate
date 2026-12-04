@@ -9,7 +9,7 @@
   - .claude/rules/ui-testing.md - Storybook 必須
   - .claude/rules/datetime.md - 日時表示ルール
   - .claude/skills/fsd/SKILL.md - FSD 構造
-  - .claude/skills/storybook/SKILL.md - Storybook 10
+  - .claude/skills/storybook/SKILL.md - Storybook 11
   - .claude/skills/i18n/SKILL.md - next-intl
   - .claude/skills/shadcn-ui/ - shadcn/ui (Web)
   - .claude/skills/gluestack/ - gluestack-ui (Mobile)

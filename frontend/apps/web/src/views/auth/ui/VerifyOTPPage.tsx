@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from '@workspace/ui/components/card'
 import { ShieldCheck } from 'lucide-react'
+
 import { VerifyOTPForm } from '@/features/auth'
 
 interface VerifyOTPPageProps {

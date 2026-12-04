@@ -41,7 +41,7 @@ vercel-deploy frontend/apps/lp --no-deploy   # project + env だけ作り、配�
       "root": "frontend/apps/web",
       "framework": "nextjs",
       "installCommand": "cd ../.. && bun install",           // frontend/（bun workspace ルート）へ戻る
-      "buildCommand": "cd ../.. && turbo build --filter=@workspace/web",
+      "buildCommand": "cd ../.. && node_modules/.bin/vp run --filter @workspace/web... build",
       "functions": { "app/**/route.ts": { "maxDuration": 30 } },
       "bindings": [{ "type": "service", "service": "api", "format": "url", "env": "BACKEND_PY_URL" }]
     },
@@ -162,7 +162,7 @@ vercel-deploy --dry-run    # vercel.json の検査（services / rewrite / Docker
 
 | service | 検査 |
 |---|---|
-| framework（`web`） | `root` が実在する / `installCommand` の `cd <dir>` の行き先に `bun.lock` がある（service root 配下には lockfile も `turbo.json` も無い） |
+| framework（`web`） | `root` が実在する / `installCommand` の `cd <dir>` の行き先に `bun.lock` がある（service root 配下には lockfile も `vite.config.ts` も無い） |
 | container（`api`） | entrypoint の basename / Dockerfile の実在 / コンテキストに `uv.lock` / `.dockerignore` |
 | 共通 | その service を指す top-level rewrite がある / rewrites の末尾が catch-all |
 
@@ -195,7 +195,7 @@ LP のように**別ドメイン・別 project で出したいアプリ**だけ�
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "cd ../.. && turbo build --filter=@workspace/<pkg>",
+  "buildCommand": "cd ../.. && node_modules/.bin/vp run --filter @workspace/<pkg>... build",
   "installCommand": "cd ../.. && bun install",
   "outputDirectory": ".next"
 }

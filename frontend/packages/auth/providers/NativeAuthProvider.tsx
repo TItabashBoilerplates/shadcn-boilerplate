@@ -8,6 +8,7 @@ import { createClient } from '@workspace/client-supabase/native'
 import { clientLogger } from '@workspace/logger/client'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
+
 import { useAuthStore } from '../store/authStore'
 
 const logger = clientLogger.child({ provider: 'NativeAuthProvider' })

@@ -5,7 +5,7 @@
 			"root": "frontend/apps/web",
 			"framework": "nextjs",
 			"installCommand": "cd ../.. && bun install",
-			"buildCommand": "cd ../.. && turbo build --filter=@workspace/web",
+			"buildCommand": "cd ../.. && node_modules/.bin/vp run --filter @workspace/web... build",
 			"outputDirectory": ".next",
 			"devCommand": "bun run dev",
 			"ignoreCommand": "git diff --quiet HEAD^ HEAD ../../",

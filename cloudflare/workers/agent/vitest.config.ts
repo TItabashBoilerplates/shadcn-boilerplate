@@ -1,0 +1,8 @@
+import { cloudflareTest } from '@cloudflare/vitest-plugin'
+import agents from 'agents/vite'
+import { defineConfig } from 'vite-plus'
+
+export default defineConfig({
+  plugins: [cloudflareTest({ config: true }), agents()],
+  test: { name: 'agent' },
+})

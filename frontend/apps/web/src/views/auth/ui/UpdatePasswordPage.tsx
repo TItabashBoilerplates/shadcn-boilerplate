@@ -1,6 +1,8 @@
 import { ShieldCheck } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+
 import { UpdatePasswordForm, updatePassword } from '@/features/auth'
+
 import { AuthCard } from './AuthCard'
 
 /**

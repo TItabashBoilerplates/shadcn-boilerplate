@@ -41,7 +41,7 @@ export function appConfig(rules, plugins, app) {
             'react-compat/no-deprecated': 'error',
             'hooks-compat/config': 'error',
             'hooks-compat/gating': 'error',
-            'react/immutability': 'off',
+            'react/immutability': 'error',
           }
         : {}),
       ...(app === 'web' ? { 'next-compat/no-location-assign-relative-destination': 'warn' } : {}),

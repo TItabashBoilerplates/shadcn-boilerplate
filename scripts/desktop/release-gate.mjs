@@ -15,26 +15,24 @@
  * テストは frontend/apps/desktop/src/shared/config/release-gate.test.ts。
  */
 
-const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)$/;
+const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)$/
 
 function parseVersion(version) {
-	const match = VERSION_RE.exec(version);
-	if (!match) {
-		throw new Error(
-			`version は x.y.z の形にする（受け取った値: ${JSON.stringify(version)}）`,
-		);
-	}
-	return match.slice(1).map(Number);
+  const match = VERSION_RE.exec(version)
+  if (!match) {
+    throw new Error(`version は x.y.z の形にする（受け取った値: ${JSON.stringify(version)}）`)
+  }
+  return match.slice(1).map(Number)
 }
 
 /** `a` が `b` より新しければ 1、同じなら 0、古ければ -1 */
 export function compareVersions(a, b) {
-	const pa = parseVersion(a);
-	const pb = parseVersion(b);
-	for (let i = 0; i < 3; i++) {
-		if (pa[i] !== pb[i]) return pa[i] < pb[i] ? -1 : 1;
-	}
-	return 0;
+  const pa = parseVersion(a)
+  const pb = parseVersion(b)
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i] < pb[i] ? -1 : 1
+  }
+  return 0
 }
 
 /**
@@ -45,22 +43,22 @@ export function compareVersions(a, b) {
  * @returns {{ release: boolean, reason: string }}
  */
 export function decideRelease({ event, current, published }) {
-	parseVersion(current);
-	if (event === "workflow_dispatch") {
-		return { release: true, reason: `手動実行: v${current} を配布する` };
-	}
-	const cmp = compareVersions(current, published);
-	if (cmp > 0) {
-		return { release: true, reason: `v${published} → v${current} を配布する` };
-	}
-	if (cmp === 0) {
-		return {
-			release: false,
-			reason: `v${current} は配布済み（version を上げていないので走らせない）`,
-		};
-	}
-	return {
-		release: false,
-		reason: `v${current} は配布済みの v${published} より古い（巻き戻さない。必要なら desktop-release で手動実行する）`,
-	};
+  parseVersion(current)
+  if (event === 'workflow_dispatch') {
+    return { release: true, reason: `手動実行: v${current} を配布する` }
+  }
+  const cmp = compareVersions(current, published)
+  if (cmp > 0) {
+    return { release: true, reason: `v${published} → v${current} を配布する` }
+  }
+  if (cmp === 0) {
+    return {
+      release: false,
+      reason: `v${current} は配布済み（version を上げていないので走らせない）`,
+    }
+  }
+  return {
+    release: false,
+    reason: `v${current} は配布済みの v${published} より古い（巻き戻さない。必要なら desktop-release で手動実行する）`,
+  }
 }

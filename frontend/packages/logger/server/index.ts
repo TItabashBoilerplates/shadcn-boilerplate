@@ -1,4 +1,5 @@
 import pino from 'pino'
+
 import type { LogContext, Logger, LogLevel } from '../types'
 
 /**

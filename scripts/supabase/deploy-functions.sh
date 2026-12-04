@@ -19,5 +19,6 @@ sb_require_project_ref
 
 sb_log "Deploying Edge Functions... env=$ENV"
 cd "$PROJECT_ROOT"
-supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
+# CLI v3: --project-ref は --remote=<ref> に置き換わり、非対話では --yes が必須。
+supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --yes
 sb_ok "functions deploy 完了"

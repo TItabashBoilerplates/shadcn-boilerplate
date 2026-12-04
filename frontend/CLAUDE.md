@@ -65,7 +65,7 @@ stop                    # devenv プロセス + Supabase 全停止
 
 # Quality
 lint-frontend           # Oxlint (auto-fix)
-format-frontend         # Biome format + import assist (auto-fix)
+format-frontend         # vp fmt（Oxfmt。import 整列込み, auto-fix）
 type-check-frontend     # tsrs --noEmit (全 workspace)
 lint-fsd                # FSD boundary check (web + mobile + desktop)
 test-frontend           # Vitest
@@ -113,8 +113,8 @@ bunx shadcn@latest add form
 ### Frontend
 
 - **Linting**: Oxlint を正規経路とし、移行中の未対応規則は移行表で管理する
-- **Formatting & Import Organization**: Biome formatter + assist
-- **Configuration**: Oxlint の設定と各階層の `biome.json`。移行状況は `docs/designs/rust-toolchain-migration.md`
+- **Formatting & Import Organization**: Oxfmt（`vp fmt`。`sortImports`）
+- **Configuration**: リポジトリ直下の `.oxlintrc.json` / `.oxfmtrc.json`（`frontend/vite.config.ts` が読む）。アプリの FSD 境界は各アプリの `oxlint.config.mjs`。移行の経緯は `docs/designs/rust-toolchain-migration.md`
 - **Code Style**: 2-space indentation, 100-character line width, single quotes, semicolons as needed
 - **TypeScript**: tsrs による strict 型チェック。型専用 import は lint でも検査する
 - **Styling**: TailwindCSS 4 with CSS variables

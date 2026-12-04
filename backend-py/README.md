@@ -193,7 +193,7 @@ LLM / ベクトル検索 / WebRTC など重い依存は最初から積まない�
 - 型検査の設定は workspace root の `[tool.ty]` に集約する。
 - `apps/api/src`、`apps/mcp/src`、`packages/core/src` を検査し、テストは既存どおり対象外。
 - `uv run --all-packages` で全 member の依存を解決する。型注釈の必須化は Ruff と分担する。
-- `dynamic-function-decorator-return`、`missing-type-argument`、`unsound-return-statement` も検査する。
+- `dynamic-function-decorator-return`、`missing-type-argument`、`unsound-return` も検査する。
 
 ### pytest
 

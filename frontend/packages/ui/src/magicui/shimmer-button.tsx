@@ -1,4 +1,5 @@
 import React, { type ComponentPropsWithoutRef, type CSSProperties } from 'react'
+
 import { cn } from '../lib/utils'
 
 export interface ShimmerButtonProps extends ComponentPropsWithoutRef<'button'> {
@@ -27,6 +28,7 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
   ) => {
     return (
       <button
+        type="button"
         style={
           {
             '--spread': '90deg',

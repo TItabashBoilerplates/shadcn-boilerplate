@@ -232,7 +232,7 @@ const url = `${supabaseUrl}/storage/v1/object/public/avatars/${path}`
 
 // ❌ next.config.ts に images.loaderFile を足す（ローカル静的画像まで壊れる）
 
-// ❌ <img> で表示する（変換も srcset も効かない。biome の noImgElement が error で止める）
+// ❌ <img> で表示する（変換も srcset も効かない。Oxlint の nextjs/no-img-element が error で止める）
 <img src={url} alt="" />
 
 // ❌ fill なのに sizes を書かない（100vw 扱いで最大幅が落ちてくる）
@@ -294,7 +294,7 @@ frontend/apps/mobile/src/shared/ui/supabase-image/SupabaseImage.tsx
 - **Storage の画像を無変換で表示する実装はレビューで却下**する。
 - **変換は通っているが、表示サイズに合わないサイズを要求している実装も却下**する
   （`fill` に `sizes` が無い / 元サイズを丸投げしている / 幅を段に丸めていない）。
-- **`<img>` で Storage の画像を表示する実装も却下**する（biome の `noImgElement` が error で止める。
+- **`<img>` で Storage の画像を表示する実装も却下**する（Oxlint の `nextjs/no-img-element` が error で止める。
   この設定を下げる変更も却下）。
 - **`storage-image.policy.test.ts` の無効化・削除も却下**する（この不具合は静的検査でしか止まらない）。
 - 「開発者から指示が無かった」は理由にならない。**指示を待たずに最初から transform を通す**。
@@ -307,5 +307,5 @@ frontend/apps/mobile/src/shared/ui/supabase-image/SupabaseImage.tsx
 - [Supabase: Manage Storage Image Transformations usage](https://supabase.com/docs/guides/platform/manage-your-usage/storage-image-transformations) — 課金は origin 画像単位
 - [Supabase: Storage Optimizations](https://supabase.com/docs/guides/storage/production/scaling) — egress の大半は画像
 - [Next.js: Image `loader` prop / `sizes` / `deviceSizes` / `imageSizes`](https://nextjs.org/docs/app/api-reference/components/image#sizes) — `sizes` 未指定は 100vw 扱い / `fill` と CSS 伸縮では必須
-- [Biome: `noImgElement`](https://biomejs.dev/linter/rules/no-img-element/) — `<img>` を禁止して `next/image` に寄せる
+- [Oxlint: `nextjs/no-img-element`](https://oxc.rs/docs/guide/usage/linter/rules/nextjs/no-img-element) — `<img>` を禁止して `next/image` に寄せる
 - `.claude/rules/supabase-first.md`（Storage Policy） / `.claude/rules/supabase-config.md` / `.claude/rules/ui-testing.md`

@@ -5,7 +5,9 @@ import { Input } from '@workspace/ui/components/input'
 import { Label } from '@workspace/ui/components/label'
 import { useTranslations } from 'next-intl'
 import { useActionState, useEffect, useState } from 'react'
+
 import { useRouter } from '@/shared/lib/i18n'
+
 import { AUTH_IDLE_STATE, type AuthActionState } from '../model/types'
 import { AuthMessage } from './AuthMessage'
 

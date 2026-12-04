@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+
 import { VerifyOTPPage } from '@/views/auth'
 import { Header } from '@/widgets/header'
 

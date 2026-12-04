@@ -147,7 +147,7 @@ sync 障害は無言で起き、「一部の secret だけ届かない」とい�
 | 値の性質 | 保管先 | 例 |
 |---|---|---|
 | **シークレット** | **Doppler**（`doppler` MCP で投入。`.claude/rules/mcp-doppler.md`） | `SUPABASE_ACCESS_TOKEN` / `MIGRATE_POSTGRES_URL` / 外部 API キー |
-| **非機密の識別子（CI のデプロイ先指定）** | **GitHub Actions variable**（Terraform が書く） | `SUPABASE_PROJECT_REF` |
+| **非機密の識別子（CI のデプロイ先指定）** | **GitHub Actions variable**（Terraform が書く） | `SUPABASE_PROJECT_REF` / `CLOUDFLARE_ACCOUNT_ID` |
 | PF が自動注入するもの | 何もしない（§2） | `SUPABASE_URL` / `VERCEL_ENV` / `GITHUB_TOKEN` |
 
 根拠:
@@ -164,8 +164,9 @@ sync 障害は無言で起き、「一部の secret だけ届かない」とい�
   は現状 optional（既定 `""`）で、dashboard でしか作れない。ref の供給をそこに依存させると
   「terraform apply は成功したのに CI が動かない」経路が増える。
 
-書き込みは `terraform/modules/github/main.tf` の `github_actions_environment_variable`。
-読み出しは `.github/workflows/deploy-supabase.yml`。**この 2 か所以外に増やさないこと。**
+書き込みは `terraform/modules/github/main.tf`（`SUPABASE_PROJECT_REF` は環境ごとの
+`github_actions_environment_variable`、`CLOUDFLARE_ACCOUNT_ID` は repository の `github_actions_variable`）。
+読み出しは `.github/workflows/deploy-supabase.yml` / `deploy-cloudflare.yml`。**これ以外に増やさないこと。**
 
 ---
 
@@ -185,6 +186,7 @@ sync 障害は無言で起き、「一部の secret だけ届かない」とい�
 | `all/all` | `DOPPLER_TOKEN` | doppler provider | **読み替え不要** |
 | `all/all` | `EXPO_TOKEN` / `FAL_KEY` / `APPLE_*` / `PLAY_SERVICE_ACCOUNT_JSON` | 各 CLI | **読み替え不要** |
 | `<app>/bootstrap` | `SUPABASE_DB_PASSWORD` | supabase CLI（`link -p`） | Terraform へは `TF_VAR_supabase_db_password` → `tf.sh` が橋渡し |
+| `<app>/{dev,stg,prd}` | `CLOUDFLARE_API_TOKEN` | cf CLI（`deploy-cloudflare.yml`） | **読み替え不要**。`CLOUDFLARE_ACCOUNT_ID` は識別子なので Doppler に置かず Terraform → GitHub variable（§3.1） |
 | `<app>/{dev,stg,prd}` | `MIGRATE_POSTGRES_URL` / `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*` / 外部 API キー | アプリ / CI | GitHub へ sync される（`GITHUB_` 禁止） |
 
 > **`POSTGRES_URL` を Doppler に作らない。** prefix は予約に当たらないが、この名前は

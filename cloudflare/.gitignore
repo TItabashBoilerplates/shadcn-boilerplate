@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# cf が書くビルド出力と生成型（`cf workers types` / `cf dev` で再生成する）
+.cloudflare/
+.wrangler/
+# ローカルの Worker secret。値はコミットしない（.dev.vars.example だけ置く）
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

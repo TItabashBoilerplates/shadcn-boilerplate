@@ -1,5 +1,4 @@
 import '../global.css'
-
 import { Stack, usePathname } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useRef } from 'react'

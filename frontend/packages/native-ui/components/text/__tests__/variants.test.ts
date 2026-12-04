@@ -1,5 +1,5 @@
 import { RAW_COLOR_PATTERN } from '@workspace/tokens/contract'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 import { textStyle } from '../variants'
 

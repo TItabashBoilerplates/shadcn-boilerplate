@@ -16,16 +16,13 @@
  * 非機密の実行時設定（`MOBILE_APP_DIR` 等）は `scripts/mobile/config.env` にあり、
  * `store.sh` が source して環境変数として渡す（同じパーサを 2 言語で持たないため）。
  */
-import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-export const REPO_ROOT = resolve(import.meta.dirname, "../..");
+export const REPO_ROOT = resolve(import.meta.dirname, '../..')
 
-export const APP_DIR = join(
-	REPO_ROOT,
-	process.env.MOBILE_APP_DIR || "frontend/apps/mobile",
-);
+export const APP_DIR = join(REPO_ROOT, process.env.MOBILE_APP_DIR || 'frontend/apps/mobile')
 
 /**
  * 撮影済みスクリーンショットの置き場。`screenshots-mobile` /
@@ -37,32 +34,30 @@ export const APP_DIR = join(
  * Android 側のディレクトリ名がそのまま Play の `imageType`（`phoneScreenshots` /
  * `tenInchScreenshots` 等）になる。
  */
-export const LISTING_ROOT = join(REPO_ROOT, "store-listing");
+export const LISTING_ROOT = join(REPO_ROOT, 'store-listing')
 
 /** `DRY_RUN=1` で「何をするか」だけ出して一切書き込まない */
-export const DRY = process.env.DRY_RUN === "1";
+export const DRY = process.env.DRY_RUN === '1'
 
-export const log = (s) => console.log(s);
+export const log = (s) => console.log(s)
 
 /** 変更前に必ず出す見出し。dry-run かどうかを取り違えると本番を書き換えてしまう */
 export function banner(title) {
-	log(`\n=== ${title}${DRY ? "  [DRY RUN: 書き込みません]" : ""} ===`);
+  log(`\n=== ${title}${DRY ? '  [DRY RUN: 書き込みません]' : ''} ===`)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // app.json（Expo の設定＝アプリ identity の正本）
 // ─────────────────────────────────────────────────────────────────────────────
 
-const appJsonPath = join(APP_DIR, "app.json");
+const appJsonPath = join(APP_DIR, 'app.json')
 if (!existsSync(appJsonPath)) {
-	throw new Error(
-		`app.json が無い: ${appJsonPath}（MOBILE_APP_DIR の設定を確認してください）`,
-	);
+  throw new Error(`app.json が無い: ${appJsonPath}（MOBILE_APP_DIR の設定を確認してください）`)
 }
 
 /** @type {{ expo: Record<string, any> }} */
-export const appJson = JSON.parse(readFileSync(appJsonPath, "utf8"));
-export const expo = appJson.expo;
+export const appJson = JSON.parse(readFileSync(appJsonPath, 'utf8'))
+export const expo = appJson.expo
 
 /**
  * iOS の bundle identifier。
@@ -71,33 +66,32 @@ export const expo = appJson.expo;
  * 実際に消えていたことがある。app.json の bundle id なら必ず存在する）。
  */
 export function bundleId() {
-	const id = expo?.ios?.bundleIdentifier;
-	if (!id) {
-		throw new Error(
-			"app.json に expo.ios.bundleIdentifier がありません。" +
-				"App Store へ出す前に設定してください",
-		);
-	}
-	return id;
+  const id = expo?.ios?.bundleIdentifier
+  if (!id) {
+    throw new Error(
+      'app.json に expo.ios.bundleIdentifier がありません。' +
+        'App Store へ出す前に設定してください'
+    )
+  }
+  return id
 }
 
 /** Android の package name */
 export function packageName() {
-	const pkg = expo?.android?.package;
-	if (!pkg) {
-		throw new Error(
-			"app.json に expo.android.package がありません。" +
-				"Google Play へ出す前に設定してください",
-		);
-	}
-	return pkg;
+  const pkg = expo?.android?.package
+  if (!pkg) {
+    throw new Error(
+      'app.json に expo.android.package がありません。' + 'Google Play へ出す前に設定してください'
+    )
+  }
+  return pkg
 }
 
 /** app.json の version（App Store のバージョン紐付けに使う） */
 export function appVersion() {
-	const v = expo?.version;
-	if (!v) throw new Error("app.json に expo.version がありません");
-	return v;
+  const v = expo?.version
+  if (!v) throw new Error('app.json に expo.version がありません')
+  return v
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -112,16 +106,16 @@ export function appVersion() {
  * いる場合（`store.config.js` は EAS Metadata の仕様で関数を返せる）は呼び出す。
  */
 export async function loadAppConfig(name) {
-	const path = join(APP_DIR, `${name}.config.js`);
-	if (!existsSync(path)) {
-		throw new Error(
-			`${name}.config.js が無い: ${path}\n` +
-				"  ストアへ反映する内容の正本になるファイルです。先に作成してください",
-		);
-	}
-	const mod = await import(pathToFileURL(path).href);
-	const value = mod.default ?? mod;
-	return typeof value === "function" ? value() : value;
+  const path = join(APP_DIR, `${name}.config.js`)
+  if (!existsSync(path)) {
+    throw new Error(
+      `${name}.config.js が無い: ${path}\n` +
+        '  ストアへ反映する内容の正本になるファイルです。先に作成してください'
+    )
+  }
+  const mod = await import(pathToFileURL(path).href)
+  const value = mod.default ?? mod
+  return typeof value === 'function' ? value() : value
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -134,21 +128,21 @@ export async function loadAppConfig(name) {
  * 地域ごとに数百回 POST する処理（価格の等価展開・導入オファー）があり、
  * **一度 429 を貰うと以降が総崩れになる**。握りつぶさず、諦めるときは投げる。
  */
-export async function withRetry(fn, { attempts = 4, label = "request" } = {}) {
-	let lastError;
-	for (let i = 0; i < attempts; i++) {
-		try {
-			return await fn();
-		} catch (error) {
-			lastError = error;
-			const retryable = /HTTP (429|5\d\d)|→ (429|5\d\d)/.test(String(error));
-			if (!retryable || i === attempts - 1) throw error;
-			const waitMs = 2 ** i * 1000;
-			console.warn(`  ⚠ ${label} を ${waitMs}ms 後に再試行します: ${error}`);
-			await new Promise((r) => setTimeout(r, waitMs));
-		}
-	}
-	throw lastError;
+export async function withRetry(fn, { attempts = 4, label = 'request' } = {}) {
+  let lastError
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn()
+    } catch (error) {
+      lastError = error
+      const retryable = /HTTP (429|5\d\d)|→ (429|5\d\d)/.test(String(error))
+      if (!retryable || i === attempts - 1) throw error
+      const waitMs = 2 ** i * 1000
+      console.warn(`  ⚠ ${label} を ${waitMs}ms 後に再試行します: ${error}`)
+      await new Promise((r) => setTimeout(r, waitMs))
+    }
+  }
+  throw lastError
 }
 
 /**
@@ -156,9 +150,9 @@ export async function withRetry(fn, { attempts = 4, label = "request" } = {}) {
  * 一気に並列で投げると 429 を貰うので、地域単位の一括作成はこれを通す。
  */
 export async function inBatches(items, size, fn) {
-	const out = [];
-	for (let i = 0; i < items.length; i += size) {
-		out.push(...(await Promise.all(items.slice(i, i + size).map(fn))));
-	}
-	return out;
+  const out = []
+  for (let i = 0; i < items.length; i += size) {
+    out.push(...(await Promise.all(items.slice(i, i + size).map(fn))))
+  }
+  return out
 }

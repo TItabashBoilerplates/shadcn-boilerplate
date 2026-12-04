@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+
 import { APP_URL } from '@/shared/config/app'
 import { routing } from '@/shared/config/i18n'
 

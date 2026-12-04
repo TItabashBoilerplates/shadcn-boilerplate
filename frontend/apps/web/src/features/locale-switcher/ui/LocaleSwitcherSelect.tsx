@@ -9,6 +9,7 @@ import {
 } from '@workspace/ui/components/select'
 import { useParams } from 'next/navigation'
 import { type ReactNode, useTransition } from 'react'
+
 import { usePathname, useRouter } from '@/shared/lib/i18n'
 
 interface LocaleSwitcherSelectProps {

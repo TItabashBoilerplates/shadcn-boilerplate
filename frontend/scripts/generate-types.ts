@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { $ } from 'bun'
 
 console.log('🔄 Generating Supabase types...')
@@ -56,7 +57,7 @@ try {
     // Supabase が起動している場合は型を生成
     console.log('Using workdir', projectRoot)
     $.cwd(projectRoot)
-    await $`supabase gen types typescript --local > ${outputPath}`
+    await $`supabase gen types typescript > ${outputPath}`
     console.log('✅ Type generation complete!')
   } else if (hasValidSchema()) {
     // Supabase が起動していないが、既存の有効な型定義がある場合はスキップ
@@ -65,7 +66,9 @@ try {
     // Supabase が起動しておらず、有効な型定義もない場合はフォールバック
     console.log('⚠️  Supabase is not running. Creating placeholder schema.ts')
     writeFileSync(outputPath, FALLBACK_SCHEMA)
-    console.log('ℹ️  Run "make build-model-frontend" with Supabase running to generate actual types')
+    console.log(
+      'ℹ️  Run "make build-model-frontend" with Supabase running to generate actual types'
+    )
   }
 } catch {
   // エラーが発生しても、有効な schema.ts があればそれを使用

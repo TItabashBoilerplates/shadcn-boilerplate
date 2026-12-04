@@ -1,8 +1,10 @@
 import { Button } from '@workspace/ui/components/button'
 import { ArrowRight } from 'lucide-react'
-import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
+import Image from 'next/image'
+
 import { Link } from '@/shared/lib/i18n'
+
 import { LanguageSwitcher } from './LanguageSwitcher'
 
 /**

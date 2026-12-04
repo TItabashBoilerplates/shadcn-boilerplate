@@ -1,90 +1,177 @@
 {
-	"$schema": "./frontend/node_modules/oxlint/configuration_schema.json",
-	"plugins": [
-		"typescript",
-		"unicorn",
-		"oxc",
-		"react",
-		"jsx-a11y",
-		"import",
-		"nextjs"
-	],
-	"categories": {
-		"correctness": "error"
-	},
-	"env": {
-		"builtin": true,
-		"browser": true,
-		"node": true,
-		"es2024": true
-	},
-	"ignorePatterns": [
-		"**/node_modules/**",
-		"**/.next/**",
-		"**/.turbo/**",
-		"**/dist/**",
-		"**/build/**",
-		"**/coverage/**",
-		"**/storybook-static/**",
-		"**/src-tauri/**",
-		"frontend/packages/types/schema.ts",
-		"frontend/packages/api-client/src/generated/**",
-		"**/next-env.d.ts",
-		"supabase/**",
-		".agents/**",
-		".claude/**",
-		".codex/**",
-		".devenv/**"
-	],
-	"rules": {
-		"typescript/consistent-type-imports": "error",
-		"typescript/no-explicit-any": "off",
-		"no-restricted-imports": [
-			"error",
-			{
-				"paths": [
-					{
-						"name": "@workspace/ui/components",
-						"message": "Use individual component imports instead of barrel imports."
-					}
-				]
-			}
-		],
-		"jsx-a11y/prefer-tag-over-role": "off",
-		"unicorn/no-empty-file": "off",
-		"react/immutability": "off",
-		"nextjs/no-img-element": "error",
-		"react/static-components": "off",
-		"react/use-memo": "off",
-		"react/preserve-manual-memoization": "off",
-		"react/incompatible-library": "off",
-		"react/globals": "off",
-		"react/refs": "off",
-		"react/set-state-in-effect": "off",
-		"react/error-boundaries": "off",
-		"react/purity": "off",
-		"react/set-state-in-render": "off",
-		"react/unsupported-syntax": "off",
-		"react/rule-suppression": "off",
-		"react/syntax": "off",
-		"react/todo": "off",
-		"react/memo-dependencies": "off",
-		"react/invariant": "off",
-		"unicorn/no-useless-spread": "off",
-		"unicorn/no-new-array": "off"
-	},
-	"overrides": [
-		{
-			"files": ["**/*.tsx", "**/*.ts"],
-			"rules": {
-				"react/exhaustive-deps": "warn"
-			}
-		},
-		{
-			"files": ["frontend/packages/app/hooks/useSupabaseQuery.ts"],
-			"rules": {
-				"react/exhaustive-deps": "off"
-			}
-		}
-	]
+  "$schema": "./frontend/node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "nextjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/storybook-static/**",
+    "**/src-tauri/**",
+    "**/packages/types/schema.ts",
+    "**/packages/api-client/src/generated/**",
+    "**/next-env.d.ts",
+    "supabase/**",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".devenv/**"
+  ],
+  "rules": {
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@workspace/ui/components",
+            "message": "Use individual component imports instead of barrel imports."
+          }
+        ]
+      }
+    ],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "unicorn/no-empty-file": "off",
+    "react/immutability": "off",
+    "nextjs/no-img-element": "error",
+    "react/static-components": "off",
+    "react/use-memo": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/incompatible-library": "off",
+    "react/globals": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/error-boundaries": "off",
+    "react/purity": "off",
+    "react/set-state-in-render": "off",
+    "react/unsupported-syntax": "off",
+    "react/rule-suppression": "off",
+    "react/syntax": "off",
+    "react/todo": "off",
+    "react/memo-dependencies": "off",
+    "react/invariant": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/no-new-array": "off",
+    "array-callback-return": "error",
+    "default-case-last": "error",
+    "eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-constructor-return": "error",
+    "no-extra-label": "error",
+    "no-fallthrough": "error",
+    "no-implied-eval": "error",
+    "no-inner-declarations": "error",
+    "no-label-var": "error",
+    "no-labels": "error",
+    "no-lone-blocks": "error",
+    "no-proto": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-script-url": "error",
+    "no-self-compare": "error",
+    "no-sequences": "error",
+    "no-template-curly-in-string": "error",
+    "no-unneeded-ternary": "error",
+    "no-use-before-define": [
+      "error",
+      {
+        "functions": false,
+        "classes": false,
+        "variables": false,
+        "typedefs": false
+      }
+    ],
+    "no-useless-computed-key": "error",
+    "no-useless-constructor": "error",
+    "prefer-arrow-callback": "error",
+    "prefer-const": "error",
+    "prefer-exponentiation-operator": "error",
+    "prefer-numeric-literals": "error",
+    "prefer-regex-literals": "error",
+    "prefer-rest-params": "error",
+    "prefer-template": "error",
+    "radix": "error",
+    "jsx-a11y/anchor-ambiguous-text": "error",
+    "oxc/approx-constant": "error",
+    "oxc/misrefactored-assign-op": "error",
+    "oxc/no-accumulating-spread": "error",
+    "oxc/no-const-enum": "error",
+    "react/button-has-type": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-useless-fragment": [
+      "error",
+      {
+        "allowExpressions": true
+      }
+    ],
+    "typescript/adjacent-overload-signatures": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/ban-types": "error",
+    "typescript/no-empty-interface": "error",
+    "typescript/no-extraneous-class": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/prefer-function-type": "error",
+    "typescript/prefer-literal-enum-member": "error",
+    "unicorn/new-for-builtins": "error",
+    "unicorn/no-document-cookie": "error",
+    "unicorn/no-instanceof-array": "error",
+    "unicorn/no-useless-switch-case": "error",
+    "unicorn/no-useless-undefined": [
+      "error",
+      {
+        "checkArguments": false,
+        "checkArrowFunctionBody": false
+      }
+    ],
+    "unicorn/prefer-array-flat-map": "error",
+    "unicorn/prefer-array-index-of": "error",
+    "unicorn/prefer-date-now": "error",
+    "unicorn/prefer-dom-node-text-content": "error",
+    "unicorn/prefer-math-min-max": "error",
+    "unicorn/prefer-modern-math-apis": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.tsx", "**/*.ts"],
+      "rules": {
+        "react/exhaustive-deps": "warn"
+      }
+    },
+    {
+      "files": ["**/packages/app/hooks/useSupabaseQuery.ts"],
+      "rules": {
+        "react/exhaustive-deps": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs"],
+      "rules": {
+        "no-script-url": "off"
+      }
+    }
+  ]
 }

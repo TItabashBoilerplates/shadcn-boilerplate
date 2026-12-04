@@ -13,6 +13,7 @@
  * `handle_new_user()` trigger on `auth.users` insertions.
  */
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+
 import type * as schema from '../../schema'
 import { seedAppReleasePolicies } from './app-release-policies'
 

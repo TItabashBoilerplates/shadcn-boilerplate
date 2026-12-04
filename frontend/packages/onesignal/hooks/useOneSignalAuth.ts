@@ -24,6 +24,7 @@
  */
 
 import { useEffect, useRef } from 'react'
+
 import { useOneSignalContext } from '../providers/OneSignalProvider'
 
 /**

@@ -9,6 +9,7 @@ import {
 } from '@workspace/ui'
 import { Monitor, Package, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
+
 import { getPlatformLabel } from '@/shared/lib/platform'
 
 /**

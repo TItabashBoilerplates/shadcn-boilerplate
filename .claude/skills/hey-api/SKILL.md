@@ -31,7 +31,7 @@ devenv 経由で生成。直接 `bun run` は禁止。
 # 手動生成 (devenv tasks)
 devenv tasks run model:frontend       # Hey API client + Supabase types を一括生成
 
-# Turbo の dev/build/type-check は Git 追跡済みの生成物を使う。
+# vp run の dev/build/type-check は Git 追跡済みの生成物を使う。
 # build/type-check のためだけに API/DB を起動する必要はない。
 # API 定義を変更したときだけ、上の model:frontend で明示的に再生成する。
 ```
@@ -104,7 +104,7 @@ import { defineConfig } from '@hey-api/openapi-ts'
 
 export default defineConfig({
   input: `${backendUrl}/openapi.json`,
-  output: { path: './src/generated', format: 'biome' },
+  output: { path: './src/generated' },   // 生成物は lint / fmt の ignore 対象なので整形しない
   plugins: [
     '@hey-api/typescript',
     '@hey-api/sdk',

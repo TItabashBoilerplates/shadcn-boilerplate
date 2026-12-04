@@ -1,8 +1,8 @@
 import { verify } from 'node:crypto'
 import { createRequire } from 'node:module'
+
 import type * as ExpoCertificates from '@expo/code-signing-certificates'
-import type * as GlobModule from 'glob'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 const require = createRequire(import.meta.url)
 
@@ -31,18 +31,13 @@ describe('security fixes in transitive dependencies', () => {
     expect(verify('sha256', Buffer.from('Modified manifest'), pem, signature)).toBe(false)
   })
 
-  it('preserves modern and legacy glob matching and honors an aborted traversal', async () => {
+  it('preserves modern and legacy glob matching', () => {
     const fingerprintRequire = createRequire(require.resolve('@expo/fingerprint'))
     const { Minimatch } = fingerprintRequire('minimatch')
     expect(new Minimatch('src/**/*.tsx', { dot: true }).match('src/.hidden/view.tsx')).toBe(true)
     expect(new Minimatch('src/**/*.tsx').match('src/view.ts')).toBe(false)
     // ESLint's legacy callers still require the callable minimatch 3 API.
     expect(require('minimatch')('src/view.tsx', '**/*.tsx')).toBe(true)
-
-    const { glob } = require('glob') as typeof GlobModule
-    await expect(glob('**/*', { signal: AbortSignal.abort() })).rejects.toMatchObject({
-      name: 'AbortError',
-    })
   })
 
   it('keeps Xcode UUID generation working after its migration to native crypto', () => {

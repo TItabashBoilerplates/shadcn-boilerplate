@@ -1,5 +1,6 @@
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils'
 import { Text as RNText } from 'react-native'
+
 import { textStyle } from './variants'
 
 type TextProps = React.ComponentProps<typeof RNText> &

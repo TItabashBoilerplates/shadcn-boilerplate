@@ -28,5 +28,6 @@ fi
 
 sb_log "Pushing config.toml (Auth, API, Storage, email templates)... env=$ENV"
 cd "$PROJECT_ROOT"
-supabase config push --project-ref "$SUPABASE_PROJECT_REF"
+# CLI v3: --project-ref は --remote=<ref> に置き換わり、非対話では --yes が必須。
+supabase config push --remote="$SUPABASE_PROJECT_REF" --yes
 sb_ok "config push 完了"

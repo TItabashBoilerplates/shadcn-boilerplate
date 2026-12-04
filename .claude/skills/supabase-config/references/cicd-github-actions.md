@@ -25,7 +25,7 @@
 3. link              ← supabase link --project-ref $SUPABASE_PROJECT_ID
 4. config push       ← supabase config push  (Auth, API, Storage 設定等)
 5. db push           ← supabase db push      (Migration 適用)
-6. seed buckets      ← supabase seed buckets --linked  (Bucket 作成)
+6. seed buckets      ← supabase seed buckets --remote --yes  (Bucket 作成)
 7. functions deploy  ← supabase functions deploy      (Edge Functions)
 8. secrets set       ← supabase secrets set --env-file  (Functions Runtime Secret)
 ```
@@ -76,7 +76,7 @@ jobs:
         run: supabase start
 
       - name: Validate migrations (dry-run)
-        run: supabase db diff --schema public --linked=false || true
+        run: supabase db diff --schema public || true
 
       - name: Verify generated types are up-to-date
         run: |
@@ -158,10 +158,10 @@ jobs:
         run: supabase db push
 
       - name: Seed storage buckets
-        run: supabase seed buckets --linked
+        run: supabase seed buckets --remote --yes
 
       - name: Deploy Edge Functions
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes
 
       - name: Set Edge Functions secrets
         run: |
@@ -172,7 +172,7 @@ jobs:
           RESEND_API_KEY=${{ secrets.STAGING_RESEND_API_KEY }}
           ONESIGNAL_API_KEY=${{ secrets.STAGING_ONESIGNAL_API_KEY }}
           EOF
-          supabase secrets set --env-file /tmp/supabase.secrets --project-ref "$SUPABASE_PROJECT_ID"
+          supabase secrets set --env-file /tmp/supabase.secrets --remote="$SUPABASE_PROJECT_ID" --yes
           rm /tmp/supabase.secrets
 
       - name: Summary
@@ -239,10 +239,10 @@ jobs:
           supabase db push --include-all
 
       - name: Seed storage buckets
-        run: supabase seed buckets --linked
+        run: supabase seed buckets --remote --yes
 
       - name: Deploy Edge Functions
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes
 
       - name: Set Edge Functions secrets
         run: |
@@ -250,7 +250,7 @@ jobs:
           STRIPE_SECRET_KEY=${{ secrets.PRODUCTION_STRIPE_SECRET_KEY }}
           ...
           EOF
-          supabase secrets set --env-file /tmp/supabase.secrets --project-ref "$SUPABASE_PROJECT_ID"
+          supabase secrets set --env-file /tmp/supabase.secrets --remote="$SUPABASE_PROJECT_ID" --yes
           rm /tmp/supabase.secrets
 ```
 
@@ -284,7 +284,7 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets[format('{0}_DB_PASSWORD', matrix.env)] }}
       - name: Diff migrations
         run: |
-          supabase db diff --linked --schema public --file /tmp/drift.sql || true
+          supabase db diff --remote --schema public --file /tmp/drift.sql || true
           if [ -s /tmp/drift.sql ]; then
             echo "::error::Drift detected in ${{ matrix.env }}"
             cat /tmp/drift.sql

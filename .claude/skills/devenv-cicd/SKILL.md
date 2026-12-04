@@ -13,7 +13,7 @@ description: GitHub Actions × devenv 2.0 による CI/CD ガイダンス。`.gi
 
 **CI 上の `run:` ステップは原則すべて devenv shell 内で実行する**。`devenv tasks run` を `run:` で素のシェルから直接叩いてはいけない。
 
-理由: `devenv:enterShell` hook を経由しないと `setup:install-frontend` / `setup:install-drizzle` / `setup:install-backend` 等（`before = [ "devenv:enterShell" ]` で登録された task）が発火せず、`bun install --frozen-lockfile` / `uv sync --frozen` が走らないため、`turbo` / `eslint` / `tsc` 等の node_modules / .venv 依存ツールが PATH 上に出現しない状態で verify task が実行されて落ちる。
+理由: `devenv:enterShell` hook を経由しないと `setup:install-frontend` / `setup:install-drizzle` / `setup:install-backend` 等（`before = [ "devenv:enterShell" ]` で登録された task）が発火せず、`bun install --frozen-lockfile` / `uv sync --frozen` が走らないため、`vp` / `oxlint` / `tsc` 等の node_modules / .venv 依存ツールが PATH 上に出現しない状態で verify task が実行されて落ちる。
 
 ## 推奨パターン（公式ベストプラクティス準拠）
 
@@ -144,7 +144,7 @@ verify task 自体は `execIfModified` キャッシュ込みで実装されて�
 
 #### 重大な落とし穴 — `setup:install-*` の `execIfModified` × CI
 
-**症状**: CI で `vitest: command not found` / `tsc: command not found` / `turbo: command not found` のように、明らかに `bun install` 済みのはずのツールが見つからずに死ぬ。`Cached setup:install-frontend` ログが出ているのに死ぬ。
+**症状**: CI で `vitest: command not found` / `tsc: command not found` / `vp: command not found` のように、明らかに `bun install` 済みのはずのツールが見つからずに死ぬ。`Cached setup:install-frontend` ログが出ているのに死ぬ。
 
 **原因**: `setup:install-frontend` task は `execIfModified = [ "frontend/bun.lock", "frontend/package.json" ]` で「lockfile が変わってなければ skip」というローカル開発向けの最適化が入っている。これは **inputs の hash しか見ず、outputs（`node_modules`）の存在を確認しない**。
 
@@ -180,7 +180,7 @@ CI 上では:
 ### NG: enterShell を発火させない
 
 ```yaml
-# ❌ NG: setup:install-* が走らないので turbo / eslint / tsc が見つからない
+# ❌ NG: setup:install-* が走らないので vp / oxlint / tsc が見つからない
 - name: Run verify tasks
   run: |
     devenv tasks run lint-ci:frontend type-check:frontend ...
@@ -480,7 +480,7 @@ jobs:
 
 ### 事故 2: `frontend/node_modules` がキャッシュ対象に含まれていない（2026-04-28）
 
-**症状**: `Cached setup:install-frontend` ログが出ているのに、後続の vitest / tsc / turbo が `command not found` で死ぬ。
+**症状**: `Cached setup:install-frontend` ログが出ているのに、後続の vp / tsc が `command not found` で死ぬ。
 
 **原因**: `actions/cache@v4` の `path:` が `.devenv` だけ。`setup:install-frontend` task の `execIfModified` は lockfile の hash 一致で skip と判定したが、`frontend/node_modules`（`.devenv/` 外）はキャッシュされていないため復元されず、空の状態で task が skip された。`backend-py` 側は `UV_PROJECT_ENVIRONMENT=$DEVENV_ROOT/.devenv/state/venv` で venv を `.devenv/` 内に置いていたためたまたま無事だった。
 

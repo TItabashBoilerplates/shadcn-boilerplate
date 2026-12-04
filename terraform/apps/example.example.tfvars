@@ -33,7 +33,7 @@ supabase_instance_size   = "micro"
 
 # ⚠️ Auth / API / Storage / メールテンプレート / Edge Functions / Storage buckets は
 #    supabase/config.toml が single source of truth（.claude/rules/supabase-config.md）。
-#    Terraform では指定しない。反映は `supabase config push --project-ref <ref>` /
+#    Terraform では指定しない。反映は `supabase config push --remote=<ref> --yes` /
 #    `devenv tasks run deploy:functions` / `supabase seed buckets` が担う。
 #    対象の ref は `tf-output <app>` の supabase_env_refs で取得できる。
 
@@ -51,6 +51,11 @@ vercel_team_id = ""
 backend_urls = {
   production = "https://myapp.vercel.app"
 }
+
+# ── Cloudflare（PROJECT.md の platform に cloudflare を含む場合のみ）──────────────
+# 1 アカウントに環境（cf の --mode）ごとの Worker / D1 / R2 を置く（production は素の名前、他は -<mode>）。
+# API token は秘密なので書かない（Doppler の dev/stg/prd に CLOUDFLARE_API_TOKEN → GitHub へ sync）。
+# cloudflare_account_id = "<account id>"
 
 # ── Doppler ───────────────────────────────────────────────────────────────
 # 省略すると app_name。doppler.yaml の project 名と一致させる。

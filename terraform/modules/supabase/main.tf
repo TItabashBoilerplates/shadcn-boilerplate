@@ -12,7 +12,7 @@
 # ⚠️ **このモジュールはサービス設定を管理しない。**
 #    Auth / API / Storage / メールテンプレート / Edge Functions / Storage buckets は
 #    `supabase/config.toml` が single source of truth（.claude/rules/supabase-config.md）であり、
-#    反映は `supabase config push --project-ref <ref>` / `deploy:functions` / `seed buckets` が担う。
+#    反映は `supabase config push --remote=<ref> --yes` / `deploy:functions` / `seed buckets` が担う。
 #    Terraform が担うのは「config.toml では作れないもの」= project と branch そのもの。
 #    責務分担の詳細は terraform/README.md を参照。
 # ─────────────────────────────────────────────────────────────────────────────
@@ -45,7 +45,7 @@ resource "supabase_branch" "this" {
 locals {
   # 環境名 → その環境の project ref。
   # branch の database.id は「Branch project ref」（provider schema の description で確認済み）。
-  # この map が `supabase config push --project-ref` / `functions deploy --project-ref` の入力になる。
+  # この map が `supabase config push --remote=<ref>` / `functions deploy --remote=<ref>` の入力になる。
   env_refs = merge(
     { production = supabase_project.this.id },
     { for k, b in supabase_branch.this : k => b.database.id },

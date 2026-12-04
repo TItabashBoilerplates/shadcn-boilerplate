@@ -1,5 +1,6 @@
 import type { User as SupabaseUser } from '@supabase/supabase-js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
+
 import { toAuthUser } from './types'
 
 /**

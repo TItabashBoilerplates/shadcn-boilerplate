@@ -34,8 +34,4 @@ export { useOneSignalAuth, useOneSignalSubscription } from './hooks'
 // Providers
 export { OneSignalProvider, useOneSignalContext } from './providers'
 // Types
-export type {
-  OneSignalContextValue,
-  OneSignalInitOptions,
-  OneSignalProviderProps,
-} from './types'
+export type { OneSignalContextValue, OneSignalInitOptions, OneSignalProviderProps } from './types'

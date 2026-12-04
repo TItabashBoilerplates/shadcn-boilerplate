@@ -5,7 +5,7 @@ import {
   BUTTON_VARIANTS,
   RAW_COLOR_PATTERN,
 } from '@workspace/tokens/contract'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 import { buttonIconStyle, buttonStyle, buttonTextStyle } from '../variants'
 

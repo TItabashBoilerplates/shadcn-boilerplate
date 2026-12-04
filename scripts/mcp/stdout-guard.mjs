@@ -7,5 +7,5 @@
 //
 // 上流を書き換えず（cache は再生成されうる）起動時に注入するだけに留めている。
 console.log = (...args) => {
-	console.error(...args);
-};
+  console.error(...args)
+}

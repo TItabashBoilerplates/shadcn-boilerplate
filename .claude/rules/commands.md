@@ -1,6 +1,6 @@
 # Development Command Policy
 
-**CRITICAL / NON-NEGOTIABLE**: Always use **devenv** commands (scripts on PATH or `devenv tasks run <name>`) for development. Direct execution of underlying tools (bun/uv/biome/ruff/tsc/deno/supabase) is **strictly prohibited**.
+**CRITICAL / NON-NEGOTIABLE**: Always use **devenv** commands (scripts on PATH or `devenv tasks run <name>`) for development. Direct execution of underlying tools (bun/uv/vp/oxlint/oxfmt/ruff/tsc/deno/supabase) is **strictly prohibited**.
 
 **Makefile は deprecated**。`make X` は使わない。誤って叩いた場合は案内メッセージのみが出る。
 
@@ -37,7 +37,7 @@ scripts は devenv shell（direnv 自動アクティベート含む）下で PAT
 | **git-hooks を全ファイルに実行** | `devenv tasks run devenv:git-hooks:run` ※ **verify は `ci-check`**（下記「⚠️ `devenv test` を verify に使ってはならない」参照） |
 | **Services (軽量)** | `devenv up` (= Supabase + backend + storybook), `stop` (停止), `supabase-start` / `supabase-stop` |
 | **Services (frontend apps)** | `dev-web`, `dev-mobile`, `dev-all`, または `devenv up <names...>` |
-| **Services (devenv 外)** | `frontend` (turbo dev), `mobile-ios`, `mobile-android`, `mobile-web` (Expo TUI) |
+| **Services (devenv 外)** | `frontend` (`vp run -r dev`), `mobile-ios`, `mobile-android`, `mobile-web` (Expo TUI) |
 
 ### Python テストの worker 選択
 
@@ -62,15 +62,15 @@ scripts は devenv shell（direnv 自動アクティベート含む）下で PAT
 
 ```bash
 # ❌ 絶対に直接実行しない
-cd frontend && bun run biome check --write
-cd frontend && bun run biome format --write
+cd frontend && bunx vp lint --fix
+cd frontend && bunx vp fmt
 cd frontend && bun run tsc --noEmit
 cd frontend && bun run vitest
 cd backend-py && uv run ruff check
 cd backend-py && uv run ruff format
 cd backend-py && uv run ty check
 cd backend-py && uv run pytest
-cd drizzle && bun run biome check
+cd drizzle && node_modules/.bin/vp fmt --check
 npx tsc --noEmit
 
 # ❌ Makefile は削除済み — `make X` は `make: *** No targets. Stop.` でエラー終了する
@@ -111,8 +111,8 @@ Direct command execution is allowed ONLY for:
 
 | Hook | 対象 |
 |---|---|
-| `biome` | JS/TS/JSON の format・import assist と未移行 lint（非変更モード） |
-| `oxlint` | JS/TS の主 lint・FSD（非変更モード） |
+| `workspace-oxfmt` | JS/TS/JSON/CSS の format（Oxfmt。`--check` の非変更モード） |
+| `workspace-oxlint` | JS/TS の lint・FSD（Oxlint / `vp lint`。非変更モード） |
 | `ruff` | Python lint (`pass_filenames=true`) |
 | `ruff-format` | Python format |
 | `ty` | Python type check（production src 全体） |
@@ -149,7 +149,7 @@ ci-check  (= devenv tasks run ci:check)
 | **process phase** (`supabase:start`) | `after` の `model:frontend` が走り、`supabase gen types typescript --local` が **auto-generated な `frontend/packages/types/schema.ts` を上書き**する。ローカル DB が未マイグレーションだと `public.Tables` が空になり `Tables<'users'>` 等が型エラー化（生成物が壊れる破壊的副作用） |
 | **`devenv:git-hooks:run`** (prek) | verify task と**並行実行**され、prek が「hook 実行中に worktree の mtime が変わった」を検知して `files were modified by this hook` の **false failure** を出す。`show_output = false` なので原因が見えない |
 
-そもそも hook (biome/ruff/ruff-format/mypy/denofmt/denolint) の検査内容は verify task と**完全に重複**しており、二重に回す意味がない。
+そもそも hook (oxfmt/oxlint/ruff/ruff-format/ty/denofmt/denolint) の検査内容は verify task と**完全に重複**しており、二重に回す意味がない。
 
 **全ファイルに hook を掛けたいときは `devenv tasks run devenv:git-hooks:run` を直接叩く。**
 shell 進入（`devenv shell` / direnv）では走らない。devenv 2.3.1 までは shell 進入が
@@ -159,33 +159,28 @@ shell 進入（`devenv shell` / direnv）では走らない。devenv 2.3.1 ま�
 
 > **使い分け**: 日常の auto-fix は `lint` / `format` script (シンプル sequential、execIfModified なし → 副作用ループ回避)。CI 相当の verify は**ローカル・CI とも `ci-check`**。
 
-#### ⚠️ Biome の設定は 2 つあり、`ci-check` は `scripts/` を見ない
+#### JS/TS の lint / format は Vite+（`vp`）と、リポジトリ直下の 2 つの JSON
 
-**`ci-check` が通っても `git commit` が biome で落ちることがある。** 設定ファイルが分かれているため。
+frontend / drizzle / cloudflare の 3 つの Bun workspace は、どれも **Vite+（`vp lint` / `vp fmt` / `vp test` /
+`vp run`）** で検査する。設定の正本は**リポジトリ直下の 2 ファイルだけ**で、各 workspace の
+`vite.config.ts` は `frontend/tooling/vite-plus/shared.ts` 経由でこれを読む。
 
-| 対象ディレクトリ | 適用される設定 | スタイル | `ci-check` の守備範囲 |
-|---|---|---|---|
-| `frontend/**` | `frontend/biome.json` | **スペース 2 / シングルクォート / セミコロン無し** | ✅ `lint-frontend` が見る |
-| `drizzle/**` | `drizzle/biome.json` | 同上系 | ✅ `lint-drizzle` が見る |
-| **`scripts/**` などリポジトリ直下** | **ルートの `biome.json`**（`extends: "//"` の親） | **タブ / ダブルクォート / セミコロン有り** | ❌ **見ていない** |
+| ファイル | 中身 | 読む側 |
+|---|---|---|
+| `.oxlintrc.json` | Oxlint のルール（Biome recommended 相当を含む） | 各 `vite.config.ts` の `lint` / 各アプリの `oxlint.config.mjs` / `scripts/`（`lint-ci:scripts`） |
+| `.oxfmtrc.json` | Oxfmt の整形（スペース 2 / シングルクォート / セミコロン無し / import 整列。CSS だけダブルクォート） | 各 `vite.config.ts` の `fmt` / `scripts/`（`format-check:scripts`）/ pre-commit |
 
-つまり `scripts/*.mjs` `scripts/*.ts` を追加・変更すると、**`ci-check` は素通りするのに
-pre-commit hook（prek の biome）で初めて落ちる**。実際にこれで 2 回コミットに失敗している。
-
-**対処**: リポジトリ直下のスクリプトを書いたら、コミット前にルート設定で整形しておく。
-
-```bash
-# devenv shell 内。cd はリポジトリルートへ（ルートの biome.json を拾わせる）
-biome check --write scripts/mobile/foo.mjs
-```
-
-**注意点**:
-- ルート設定は **import が ASCII 順に整列していること**まで要求する。
-  ファイル先頭の docblock は「最初の import」に紐づくので、**並べ替えが起きると
-  docblock ごと移動させられる**。最初から `node:fs → node:http → node:module → node:path → node:url`
-  の順で書いておくと事故らない。
-- ビルド生成物は biome の対象から外す（`frontend/biome.json` の `!!**/storybook-static` など）。
+- **`scripts/` も同じスタイル**（以前の Biome は `scripts/` だけタブ / ダブルクォートだった。その区別はもう無い）。
+  `scripts/` は `ci-check` の `lint-ci:scripts` / `format-check:scripts` が見る。直すときは `format-scripts`。
+- **アプリ（`frontend/apps/{web,mobile,desktop}`）の lint はアプリごと**（`vp lint -c oxlint.config.mjs`）。
+  FSD 境界の `settings` がアプリごとに違い、Oxlint の `overrides` は `settings` を持てないため。
+  ルートの `vp lint` はアプリを ignore しているので、**`vp check` / `vp lint` を frontend 直下で叩いただけでは
+  アプリの FSD 境界は検査されない**。`lint-frontend` / `ci-check` を使う（`vp run -r lint:ci` が各アプリを回す）。
+- Oxlint の `vp lint -c <file>` は vite.config と同じ形（`{ lint: {...} }`）を読む。素の Oxlint 設定を
+  default export すると `Expected a \`lint\` field` で落ちる。
+- 生成物（`schema.ts` / `api-client/src/generated` / `storybook-static` 等）は両 JSON の `ignorePatterns` で外す。
   外し忘れると数千件のエラーで本物の指摘が埋もれる。
+- Markdown / YAML / HTML は Oxfmt の対象外（`.oxfmtrc.json` で ignore）。
 
 #### ⚠️ `devenv.nix` を編集するときの Nix 文字列エスケープ
 

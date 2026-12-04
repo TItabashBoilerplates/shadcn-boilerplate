@@ -12,7 +12,7 @@
  * 実装は `frontend/apps/mobile/{store,play,iap}.config.js`。
  * 反映は `scripts/mobile/store.sh`（`.claude/rules/store-review.md`）。
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 // biome-ignore lint/suspicious/noExplicitAny: 設定ファイルは CJS なので構造の型は持たない
 const load = async (name: string): Promise<any> => {

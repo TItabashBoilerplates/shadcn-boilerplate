@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
+
 import { Box } from '../box'
 import { Text } from '../text'
 import { VStack } from './index'

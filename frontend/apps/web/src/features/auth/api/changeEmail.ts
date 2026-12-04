@@ -2,7 +2,9 @@
 
 import { isValidEmail, normalizeEmail, resolveAuthError } from '@workspace/auth/validation'
 import { headers } from 'next/headers'
+
 import { createServerClient as createClient } from '@/shared/lib/supabase'
+
 import type { AuthActionState } from '../model/types'
 
 /**

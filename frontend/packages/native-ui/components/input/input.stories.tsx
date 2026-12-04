@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { INPUT_SIZES } from '@workspace/tokens/contract'
 import { View } from 'react-native'
+
 import { Input, InputField } from './index'
 
 const SIZES = INPUT_SIZES
