@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
+
 import { createServerClient as createClient } from '@/shared/lib/supabase'
 import {
   DashboardBackendInfo,

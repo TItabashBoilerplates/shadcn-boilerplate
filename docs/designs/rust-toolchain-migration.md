@@ -1,6 +1,10 @@
 # Rust 製ツール移行方針
 
 作成日: 2026-11-06。状態: 主要移行を実装。Oxlint の互換ゲートを保持（完全統一は未達）。
+> **2026-12-04 更新**: JS/TS は Vite+（`vp`）へ移行した。Biome（format・残っていた lint）・ESLint 互換ゲート・Turbo は削除し、
+> format は Oxfmt、タスク実行は Vite Task（`vp run`）になった。以下の Biome / Turbo の記述は 2026-11 時点の記録。
+> 経緯と外した規則は [Vite+ 移行](../_research/2026-12-04-vite-plus.md)。
+
 根拠: [調査記録・バージョン・一次情報](../_research/2026-11-06-rust-toolchain.md)。[実測結果・採用モード](../_research/2026-11-06-toolchain-performance.md)を参照。
 
 ## 1. 決定事項

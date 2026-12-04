@@ -5,15 +5,9 @@
   "type": "module",
   "exports": {
     "./fsd": "./fsd.js",
-    "./oxlint": "./oxlint.js",
-    "./compat": "./compat.mjs"
+    "./oxlint": "./oxlint.js"
   },
   "dependencies": {
-    "@typescript-eslint/parser": "^8.72.2",
     "eslint-plugin-boundaries": "^7.4.2"
-  },
-  "scripts": {
-    "lint:ci": "oxlint --no-error-on-unmatched-pattern .",
-    "lint": "oxlint --no-error-on-unmatched-pattern --fix ."
   }
 }

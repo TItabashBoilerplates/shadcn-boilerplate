@@ -12,10 +12,10 @@ This frontend follows **Feature-Sliced Design (FSD)**, an architectural methodol
 - **UI Library**: React 19
 - **Design System**: shadcn/ui (Radix UI + TailwindCSS 4)
 - **Package Manager**: Bun 1.2.8
-- **Build System**: Turbo (monorepo management)
+- **Task Runner**: Vite Task（`vp run`。モノレポのタスク実行・依存順・キャッシュ）
 - **State Management**: Zustand
 - **Internationalization**: next-intl
-- **Code Quality**: Oxlint (lint), Biome (format + import assist), tsrs (type check)
+- **Code Quality**: Vite+ — Oxlint (`vp lint`), Oxfmt (`vp fmt`), Vitest (`vp test`); tsrs (type check)
 
 ## Project Structure
 
@@ -219,8 +219,8 @@ type-check-frontend    # tsrs type check (全 workspace)
 # Code Quality
 lint-frontend          # Oxlint (auto-fix)
 lint-frontend-ci       # Oxlint (CI, no fix)
-format-frontend        # Biome format + import assist (auto-fix)
-format-frontend-check  # Biome format + import assist check
+format-frontend        # vp fmt（Oxfmt。import 整列込み, auto-fix）
+format-frontend-check  # vp fmt --check
 lint-fsd               # FSD boundary check (web + mobile + desktop)
 
 # UI Components (devenv shell 内で nlx 経由)
@@ -232,13 +232,12 @@ devenv tasks run model:frontend       # Supabase types + API client
 devenv tasks run model:build          # All models
 ```
 
-`build-frontend` / `type-check-frontend` / Turbo の開発タスクは Git 追跡済みの生成型・SDK を使い、
+`build-frontend` / `type-check-frontend` / `vp run` の開発タスクは Git 追跡済みの生成型・SDK を使い、
 API/DB の接続確認や型生成を自動実行しない。API や DB の定義変更時は上の `model:*` を
-明示的に実行し、生成差分をレビューする。型チェックは依存元のソース変更でもキャッシュが
-失効する transit graph を使い、各 workspace を並列に検査する。
+明示的に実行し、生成差分をレビューする。型チェックは各 workspace を並列に検査する。
 
-`build-storybook` は Turbo の root task で、ソース・設定・依存とツールチェーンに基づき
-`storybook-static/` をキャッシュする。キャッシュから復元した場合も `storybook-smoke` で描画を確認する。
+`build-storybook` は `frontend/vite.config.ts` の `run.tasks['storybook:build']`（先に `@workspace/tokens#build`）。
+ビルド後は `storybook-smoke` で描画を確認する（ビルド成功は描画の保証にならない）。
 
 正典: `/.claude/rules/commands.md`
 
@@ -345,11 +344,12 @@ export function DateDisplay({ utcDate }: DateDisplayProps) {
 
 ### Lint
 
-JS/TS lint は Oxlint への統一を目標とし、FSD 境界・framework 固有ルールも移行する。
-未対応規則と検証結果は [移行設計](../docs/designs/rust-toolchain-migration.md) で管理する。
-Biome はフォーマットと import 整理を担当する。
+JS/TS の lint は Oxlint（`vp lint`）、format と import 整列は Oxfmt（`vp fmt`）。設定の正本は
+リポジトリ直下の `.oxlintrc.json` / `.oxfmtrc.json`（`vite.config.ts` が `tooling/vite-plus/shared.ts` 経由で読む）。
+FSD 境界は各アプリの `oxlint.config.mjs`。Biome から外したルールは
+[Vite+ 移行の調査](../docs/_research/2026-12-04-vite-plus.md) に記録している。
 
-### Biome Configuration
+### Format Configuration（`.oxfmtrc.json`）
 
 - **Indentation**: 2 spaces
 - **Line Width**: 100 characters
@@ -459,7 +459,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
 ### Vercel Deployment
 
-This monorepo is optimized for deployment on Vercel with Turborepo integration.
+This monorepo deploys to Vercel. The build runs through Vite Task (`vp run --filter @workspace/web... build`).
 
 #### 構成（1 project + Services）
 
@@ -475,7 +475,7 @@ web（Next.js）と backend-py（FastAPI コンテナ）は **1 つの Vercel pr
       "root": "frontend/apps/web",
       "framework": "nextjs",
       "installCommand": "cd ../.. && bun install",
-      "buildCommand": "cd ../.. && turbo build --filter=@workspace/web",
+      "buildCommand": "cd ../.. && node_modules/.bin/vp run --filter @workspace/web... build",
       "bindings": [
         { "type": "service", "service": "api", "format": "url", "env": "BACKEND_PY_URL" }
       ]
@@ -506,8 +506,7 @@ web（Next.js）と backend-py（FastAPI コンテナ）は **1 つの Vercel pr
 
 #### Monorepo Considerations
 
-- **Turborepo Cache**: Vercel automatically provides remote caching for Turborepo
-- **Build Performance**: Only the web app is built (`--filter=@workspace/web`)
+- **Build Performance**: Only the web app and its workspace dependencies are built (`--filter @workspace/web...`)
 - **Workspace Dependencies**: All `@workspace/*` packages are built automatically
 - **Install Performance**: Bun provides fast dependency installation
 
@@ -534,7 +533,6 @@ web（Next.js）と backend-py（FastAPI コンテナ）は **1 つの Vercel pr
 
 **Build Timeout**:
 
-- Check Turborepo cache is working correctly
 - Consider upgrading to a higher-tier plan for faster builds
 
 **Deployment Ignored**:
@@ -568,7 +566,7 @@ devenv tasks run model:build        # 全 model 再生成
 Clear cache and rebuild:
 
 ```bash
-nr clean                            # turbo clean + node_modules 削除 (devenv shell 内)
+nr clean                            # node_modules 削除 (devenv shell 内)
 # `devenv shell` を抜けて再アクティベートで setup:install-frontend が再実行される
 build-frontend                      # Next.js production build
 ```

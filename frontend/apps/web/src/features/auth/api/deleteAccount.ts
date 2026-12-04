@@ -1,7 +1,9 @@
 'use server'
 
 import { resolveAuthError } from '@workspace/auth/validation'
+
 import { createServerClient as createClient } from '@/shared/lib/supabase'
+
 import { type AuthActionState, DELETE_ACCOUNT_CONFIRMATION } from '../model/types'
 
 /**

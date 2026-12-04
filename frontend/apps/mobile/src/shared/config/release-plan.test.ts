@@ -14,7 +14,8 @@
  * 実装: `scripts/mobile/release-plan.mjs`
  * 運用: `docs/store/release-runbook.md` / `.claude/skills/mobile-release/`
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
+
 import {
   APP_STORE_WHATS_NEW_LIMIT,
   PLAY_RELEASE_NOTES_LIMIT,

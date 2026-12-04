@@ -1,6 +1,7 @@
 import type { AuthResult } from '@/features/auth'
 import { SignUpForm } from '@/features/auth'
 import { useI18n } from '@/shared/hooks'
+
 import { AuthScreen } from './AuthScreen'
 
 /** サインアップ画面。本番は確認メールが挟まる */

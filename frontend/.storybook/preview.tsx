@@ -2,6 +2,7 @@ import { withThemeByClassName } from '@storybook/addon-themes'
 import type { Preview } from '@storybook/react'
 import { GluestackUIProvider } from '@workspace/native-ui/components'
 import { NextIntlClientProvider } from 'next-intl'
+
 import enMessages from '../apps/web/src/shared/config/i18n/messages/en.json'
 import jaMessages from '../apps/web/src/shared/config/i18n/messages/ja.json'
 import { deviceViewports } from './viewports'

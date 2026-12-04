@@ -5,7 +5,7 @@ const backendUrl =
 
 export default defineConfig({
   input: `${backendUrl}/openapi.json`,
-  // 生成物は biome.json の ignore 対象なので整形（postProcess）は掛けない
+  // 生成物は .oxfmtrc.json / .oxlintrc.json の ignore 対象なので整形（postProcess）は掛けない
   output: './src/generated',
   plugins: [
     '@hey-api/typescript',

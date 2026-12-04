@@ -5,14 +5,23 @@ let
     "devenv.nix" "devenv.lock" "devenv.yaml"
   ];
   frontendQualityInputs = qualityConfigInputs ++ [
-    "biome.json" ".oxlintrc.json" "frontend/bun.lock" "frontend/biome.json"
-    "frontend/**/turbo.json"
-    "frontend/tooling/**/*.js" "frontend/tooling/**/*.mjs" "frontend/tooling/**/*.json"
+    ".oxlintrc.json" ".oxfmtrc.json" "frontend/bun.lock" "frontend/vite.config.ts"
+    "frontend/tooling/**/*.ts" "frontend/tooling/**/*.js" "frontend/tooling/**/*.mjs" "frontend/tooling/**/*.json"
     "frontend/apps/*/oxlint.config.mjs"
   ];
-  drizzleQualityInputs = frontendQualityInputs ++ [ "drizzle/bun.lock" "drizzle/biome.json" ];
+  drizzleQualityInputs = frontendQualityInputs ++ [ "drizzle/bun.lock" "drizzle/vite.config.ts" ];
   pythonQualityInputs = qualityConfigInputs ++ [ "backend-py/uv.lock" "backend-py/pyproject.toml" ];
   functionsQualityInputs = qualityConfigInputs ++ [ "supabase/functions/**/deno.lock" ];
+  # cloudflare/ は drizzle/ と同じく独立した Bun workspace（frontend の workspace-tsc を借りる）。
+  cloudflareQualityInputs = qualityConfigInputs ++ [
+    "cloudflare/bun.lock" "cloudflare/package.json" "cloudflare/vite.config.ts" "cloudflare/tsconfig.base.json"
+    ".oxlintrc.json" ".oxfmtrc.json" "frontend/bun.lock" "frontend/tooling/vite-plus/*.ts"
+  ];
+  cloudflareSources = [
+    "cloudflare/workers/**/*.ts" "cloudflare/workers/**/*.sql" "cloudflare/workers/*/package.json"
+    "cloudflare/workers/*/tsconfig.json" "cloudflare/scripts/**/*.ts" "cloudflare/scripts/tsconfig.json"
+    "cloudflare/vite.config.ts"
+  ];
   # Bun 1.4.4 fixes CVE-2026-111497 and GHSA-cf8x-9m69-3gg3.
   # SHA-256 digests from the official GitHub release assets.
   bunVersion = "1.4.4";
@@ -394,14 +403,6 @@ in
     bun.enable = true;
     bun.package = bunRuntime;
   };
-
-  # Runtime derivations change with their pins/patches, without invalidating JS
-  # builds for unrelated Python/OCI/devenv task edits. Root lint policy is scoped to lint.
-  env.TURBO_TOOLCHAIN_HASH = builtins.hashString "sha256" (builtins.toJSON {
-    node = toString nodeRuntime;
-    bun = toString bunRuntime;
-  });
-  env.TURBO_LINT_POLICY_HASH = builtins.hashString "sha256" (builtins.readFile ./.oxlintrc.json);
 
   languages.typescript.enable = true;
 
@@ -876,6 +877,26 @@ in
       before = [ "devenv:enterShell" ];
     };
 
+    # cloudflare deps 同期（drizzle と同じ。独立した Bun workspace）。
+    "setup:install-cloudflare" = {
+      exec = ''
+        cd "$DEVENV_ROOT/cloudflare"
+        echo "📦 Installing cloudflare dependencies..."
+        bun install --frozen-lockfile || {
+          echo ""
+          echo "⚠️  bun install failed (lockfile may be out of sync)."
+          echo "   Run 'cd cloudflare && bun install' manually to update bun.lock."
+          exit 1
+        }
+      '';
+      execIfModified = [
+        "cloudflare/bun.lock"
+        "cloudflare/package.json"
+        "cloudflare/workers/*/package.json"
+      ];
+      before = [ "devenv:enterShell" ];
+    };
+
     # backend-py workspace deps 同期。
     # uv workspace 化したので `--all-packages` で apps/api, apps/mcp, packages/core の
     # editable install をまとめて行う。`--all-groups` で root の dev group も入る。
@@ -1104,7 +1125,7 @@ in
       execIfModified = pythonQualityInputs ++ [ "scripts/toolchain/*.py" ];
     };
     "format-check:scripts" = {
-      exec = ''cd "$DEVENV_ROOT" && node frontend/node_modules/@biomejs/biome/bin/biome check --no-errors-on-unmatched scripts'';
+      exec = ''cd "$DEVENV_ROOT" && node frontend/node_modules/oxfmt/bin/oxfmt -c .oxfmtrc.json --check scripts'';
       execIfModified = frontendQualityInputs ++ [ "scripts/**/*.mjs" "scripts/**/*.js" "scripts/**/*.ts" ];
     };
     "lint-ci:frontend" = {
@@ -1116,14 +1137,13 @@ in
         "frontend/**/*.jsx"
         "frontend/**/*.mjs"
         "frontend/**/*.json"
-        "frontend/biome.json"
+        "frontend/**/*.css"
       ];
     };
     "lint-ci:drizzle" = {
       exec = ''cd "$DEVENV_ROOT/drizzle" && nr lint:ci'';
       execIfModified = drizzleQualityInputs ++ [
         "drizzle/**/*.ts"
-        "drizzle/biome.json"
       ];
     };
     "lint-ci:backend-py" = {
@@ -1138,6 +1158,10 @@ in
         "backend-py/packages/*/pyproject.toml"
       ];
     };
+    "lint-ci:cloudflare" = {
+      exec = ''cd "$DEVENV_ROOT/cloudflare" && nr lint:ci'';
+      execIfModified = cloudflareQualityInputs ++ cloudflareSources;
+    };
     "lint-ci:functions" = {
       exec = ''deno lint "$DEVENV_ROOT/supabase/functions/"'';
       execIfModified = functionsQualityInputs ++ [
@@ -1148,9 +1172,10 @@ in
     # ⚠️ 新しいアプリを apps/ に足したら**必ずここにも足す**。
     # 足し忘れても ci-check は緑のままなので、FSD 境界が検査されていないことに
     # 気づけない（実際に apps/desktop 追加時に漏れた）。
-    # また各アプリの eslint.config.mjs には **パーサと import/resolver の両方**が
-    # 必要で、resolver が無いと `@/...` を解決できず boundaries が
+    # また各アプリの oxlint.config.mjs（tooling/eslint/oxlint.js の appConfig）には
+    # import/resolver が必要で、無いと `@/...` を解決できず boundaries が
     # **external とみなして黙って飛ばす**（エラーにならない）。
+    # ルートの `vp lint` はアプリを ignore しているので、アプリの検査はここ（と各アプリの lint:ci）だけ。
     "lint-ci:fsd" = {
       exec = ''
         cd "$DEVENV_ROOT/frontend/apps/web" && nr lint:fsd
@@ -1166,7 +1191,7 @@ in
         "frontend/apps/desktop/**/*.tsx"
         "frontend/apps/web/steiger.config.*"
         "frontend/apps/mobile/steiger.config.*"
-        "frontend/apps/*/eslint.config.mjs"
+        "frontend/apps/*/oxlint.config.mjs"
         "frontend/apps/*/tsconfig*.json"
       ];
     };
@@ -1181,14 +1206,13 @@ in
         "frontend/**/*.jsx"
         "frontend/**/*.mjs"
         "frontend/**/*.json"
-        "frontend/biome.json"
+        "frontend/**/*.css"
       ];
     };
     "format-check:drizzle" = {
       exec = ''cd "$DEVENV_ROOT/drizzle" && nr format-check'';
       execIfModified = drizzleQualityInputs ++ [
         "drizzle/**/*.ts"
-        "drizzle/biome.json"
       ];
     };
     "format-check:backend-py" = {
@@ -1202,6 +1226,10 @@ in
         "backend-py/apps/*/pyproject.toml"
         "backend-py/packages/*/pyproject.toml"
       ];
+    };
+    "format-check:cloudflare" = {
+      exec = ''cd "$DEVENV_ROOT/cloudflare" && nr format-check'';
+      execIfModified = cloudflareQualityInputs ++ cloudflareSources;
     };
     "format-check:functions" = {
       exec = ''deno fmt --check "$DEVENV_ROOT/supabase/functions/"'';
@@ -1221,7 +1249,7 @@ in
 
     # ----- Type check -----
     "type-check:all" = {
-      after = [ "type-check:frontend" "type-check:drizzle" "type-check:backend-py" "type-check:functions" "type-check:terraform" ];
+      after = [ "type-check:frontend" "type-check:drizzle" "type-check:cloudflare" "type-check:backend-py" "type-check:functions" "type-check:terraform" ];
       exec = ''echo "All type checks passed"'';
     };
     "type-check:frontend" = {
@@ -1253,6 +1281,13 @@ in
         "drizzle/tsconfig.json"
         "drizzle/package.json"
       ];
+    };
+    # cloudflare も drizzle と同じく frontend の workspace-tsc を使う。先に `cf workers types` で
+    # binding の型（.cloudflare/types）を生成する（package.json の type-check script）。
+    # tsrs は -p に下位ディレクトリを渡すと生成型の global 宣言を拾わないため、各 Worker に cd して回す。
+    "type-check:cloudflare" = {
+      exec = ''cd "$DEVENV_ROOT/cloudflare" && PATH="$DEVENV_ROOT/frontend/node_modules/.bin:$PATH" CF_SEND_TELEMETRY=false nr type-check'';
+      execIfModified = cloudflareQualityInputs ++ cloudflareSources;
     };
     # ty needs all workspace member dependencies for accurate import resolution.
     "type-check:backend-py" = {
@@ -1326,7 +1361,7 @@ in
     #      `files were modified by this hook` で false failure を出す
     #      （mypy 自体は Success。show_output = false なので原因が見えない）。
     #
-    # そもそも hook (biome/ruff/ruff-format/mypy/denofmt/denolint) の検査内容は
+    # そもそも hook (oxfmt/oxlint/ruff/ruff-format/ty/denofmt/denolint) の検査内容は
     # 配下の verify task と完全に重複しており、`devenv test` で二重に回す意味がない。
     # → `ci-check` script は `devenv tasks run ci:check` を直接叩く（CI と同一経路）。
     # Advisory data changes independently of lockfiles: never cache this task.
@@ -1344,8 +1379,15 @@ in
         bun audit
       '';
     };
+    # cf CLI の rc が古い ws を固定しているため cloudflare/package.json の overrides で上げている。
+    "security:audit-cloudflare" = {
+      exec = ''
+        cd "$DEVENV_ROOT/cloudflare"
+        bun audit
+      '';
+    };
     "security:audit" = {
-      after = [ "security:audit-frontend" "security:audit-drizzle" ];
+      after = [ "security:audit-frontend" "security:audit-drizzle" "security:audit-cloudflare" ];
       exec = ''echo "Security audits passed"'';
     };
 
@@ -1357,6 +1399,7 @@ in
         "lint-ci:drizzle"
         "lint-ci:backend-py"
         "lint-ci:functions"
+        "lint-ci:cloudflare"
         "lint-ci:scripts"
         "lint-ci:toolchain-python"
         "format-check:frontend"
@@ -1364,6 +1407,7 @@ in
         "format-check:drizzle"
         "format-check:backend-py"
         "format-check:functions"
+        "format-check:cloudflare"
         "format-check:terraform"
         "type-check:all"
       ];
@@ -1373,6 +1417,7 @@ in
     "tests:drizzle".exec = "test-drizzle";
     "tests:backend".exec = "test-backend-py";
     "tests:functions".exec = "test-functions";
+    "tests:cloudflare".exec = "test-cloudflare";
     "tests:mcp".exec = "test-mcp-sync";
     "tests:toolchain-types" = {
       exec = "test-toolchain-types";
@@ -1397,7 +1442,7 @@ in
       exec = ''echo "All toolchain contracts passed"'';
     };
     "tests:unit" = {
-      after = [ "tests:frontend" "tests:drizzle" "tests:backend" "tests:functions" "tests:mcp" "tests:toolchain" ];
+      after = [ "tests:frontend" "tests:drizzle" "tests:backend" "tests:functions" "tests:cloudflare" "tests:mcp" "tests:toolchain" ];
       exec = ''echo "All unit tests passed"'';
     };
 
@@ -1442,12 +1487,12 @@ in
       description = "Verify API dependency cache layer and non-root container health";
     };
     "desktop-vite" = {
-      exec = ''cd "$DEVENV_ROOT/frontend/apps/desktop" && exec bunx --no-install vite "$@"'';
+      exec = ''cd "$DEVENV_ROOT/frontend/apps/desktop" && exec "$DEVENV_ROOT/frontend/node_modules/.bin/vp" "$@"'';
       description = "Run Desktop Vite alone (dev, build or preview; forwards flags)";
     };
-    "turbo-frontend" = {
-      exec = ''cd "$DEVENV_ROOT/frontend" && exec bunx --no-install turbo "$@"'';
-      description = "Run frontend Turbo with task graph, cache and profiling flags";
+    "vp-frontend" = {
+      exec = ''cd "$DEVENV_ROOT/frontend" && exec node_modules/.bin/vp "$@"'';
+      description = "Run Vite+ (vp run / lint / fmt / test) in the frontend workspace";
     };
     "frontend-pm" = {
       exec = ''cd "$DEVENV_ROOT/frontend" && exec bun "$@"'';
@@ -1459,13 +1504,13 @@ in
     };
     "security-audit" = {
       exec = ''exec devenv tasks run security:audit'';
-      description = "Audit frontend and Drizzle lockfiles against current advisories";
+      description = "Audit frontend, Drizzle and Cloudflare lockfiles against current advisories";
     };
     "security-fix" = {
       exec = ''
         set -euo pipefail
         status=0
-        for project in frontend drizzle; do
+        for project in frontend drizzle cloudflare; do
           if (cd "$DEVENV_ROOT/$project" && bun audit fix); then
             echo "$project: security fixes applied"
           else
@@ -1929,11 +1974,11 @@ in
     };
 
     # ---------- Dev servers（long-running, foreground, devenv 外）----------
-    # frontend (turbo dev) は web + mobile を **両方** 並列起動する重いコマンド。
+    # frontend (vp run -r dev) は web + mobile + desktop を **並列**起動する重いコマンド。
     # アプリ別に分けたい場合は `dev-web` / `dev-mobile` を使うこと。
     "frontend" = {
       exec = ''cd "$DEVENV_ROOT/frontend" && exec nr dev'';
-      description = "Start frontend monorepo (turbo dev: web + mobile parallel)";
+      description = "Start frontend monorepo (vp run -r dev: all apps in parallel)";
     };
 
     "mobile" = {
@@ -1972,13 +2017,14 @@ in
 
     # ---------- Lint ----------
     # auto-fix 系: scripts に直接処理 (シンプル sequential、execIfModified なし → 副作用ループ回避)
-    "lint-frontend"     = { exec = ''cd "$DEVENV_ROOT/frontend" && nr lint''; description = "Oxlint + compatibility lint (frontend, auto-fix)"; };
-    "lint-drizzle"      = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr lint''; description = "Oxlint + compatibility lint (drizzle, auto-fix)"; };
+    "lint-frontend"     = { exec = ''cd "$DEVENV_ROOT/frontend" && nr lint''; description = "vp lint (frontend + per-app FSD, auto-fix)"; };
+    "lint-drizzle"      = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr lint''; description = "vp lint (drizzle, auto-fix)"; };
+    "lint-cloudflare"   = { exec = ''cd "$DEVENV_ROOT/cloudflare" && nr lint''; description = "vp lint (cloudflare workers, auto-fix)"; };
     "lint-backend-py"   = { exec = ''cd "$DEVENV_ROOT/backend-py" && uv run ruff check --fix apps packages''; description = "Ruff lint (backend-py workspace, auto-fix)"; };
 
     # CI 系: tasks (lint-ci:*) の wrapper → execIfModified キャッシュが効く
-    "lint-frontend-ci"   = { exec = ''exec devenv tasks run lint-ci:frontend''; description = "Oxlint + compatibility lint (frontend, CI, cached)"; };
-    "lint-drizzle-ci"    = { exec = ''exec devenv tasks run lint-ci:drizzle''; description = "Oxlint + compatibility lint (drizzle, CI, cached)"; };
+    "lint-frontend-ci"   = { exec = ''exec devenv tasks run lint-ci:frontend''; description = "vp lint (frontend + per-app FSD, CI, cached)"; };
+    "lint-drizzle-ci"    = { exec = ''exec devenv tasks run lint-ci:drizzle''; description = "vp lint (drizzle, CI, cached)"; };
     "lint-backend-py-ci" = { exec = ''exec devenv tasks run lint-ci:backend-py''; description = "Ruff lint (backend-py, CI, cached)"; };
     "lint-fsd"           = { exec = ''exec devenv tasks run lint-ci:fsd''; description = "FSD boundary check (cached)"; };
     "lint-functions"     = { exec = ''exec devenv tasks run lint-ci:functions''; description = "Deno lint (edge functions, cached)"; };
@@ -1989,6 +2035,7 @@ in
         echo "🔍 Lint all (auto-fix)..."
         lint-frontend
         lint-drizzle
+        lint-cloudflare
         lint-backend-py
         deno lint "$DEVENV_ROOT/supabase/functions/"
       '';
@@ -1999,21 +2046,23 @@ in
     "format-scripts" = {
       exec = ''
         cd "$DEVENV_ROOT"
-        node frontend/node_modules/@biomejs/biome/bin/biome check --write --no-errors-on-unmatched scripts .oxlintrc.json "$@"
+        node frontend/node_modules/oxfmt/bin/oxfmt -c .oxfmtrc.json scripts .oxlintrc.json .oxfmtrc.json "$@"
         cd "$DEVENV_ROOT/backend-py"
         uv run --all-packages ruff format --isolated "$DEVENV_ROOT/scripts/toolchain"
       '';
       description = "Format repository scripts and toolchain configuration";
     };
     # auto-fix 系: scripts に直接処理
-    "format-frontend"   = { exec = ''cd "$DEVENV_ROOT/frontend" && nr format''; description = "Biome format (frontend, auto-fix)"; };
-    "format-drizzle"    = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr format''; description = "Biome format (drizzle, auto-fix)"; };
+    "format-frontend"   = { exec = ''cd "$DEVENV_ROOT/frontend" && nr format''; description = "vp fmt / Oxfmt (frontend, auto-fix)"; };
+    "format-drizzle"    = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr format''; description = "vp fmt / Oxfmt (drizzle, auto-fix)"; };
+    "format-cloudflare" = { exec = ''cd "$DEVENV_ROOT/cloudflare" && nr format''; description = "vp fmt / Oxfmt (cloudflare workers, auto-fix)"; };
     "format-backend-py" = { exec = ''cd "$DEVENV_ROOT/backend-py" && uv run ruff format apps packages''; description = "Ruff format (backend-py workspace, auto-fix)"; };
     "format-functions"  = { exec = ''deno fmt "$DEVENV_ROOT/supabase/functions/"''; description = "Deno fmt (edge functions, auto-fix)"; };
 
     # check 系: tasks (format-check:*) の wrapper
-    "format-frontend-check"   = { exec = ''exec devenv tasks run format-check:frontend''; description = "Biome format check (frontend, cached)"; };
-    "format-drizzle-check"    = { exec = ''exec devenv tasks run format-check:drizzle''; description = "Biome format check (drizzle, cached)"; };
+    "format-frontend-check"   = { exec = ''exec devenv tasks run format-check:frontend''; description = "vp fmt --check / Oxfmt (frontend, cached)"; };
+    "format-drizzle-check"    = { exec = ''exec devenv tasks run format-check:drizzle''; description = "vp fmt --check / Oxfmt (drizzle, cached)"; };
+    "format-cloudflare-check" = { exec = ''exec devenv tasks run format-check:cloudflare''; description = "vp fmt --check / Oxfmt (cloudflare workers, cached)"; };
     "format-backend-py-check" = { exec = ''exec devenv tasks run format-check:backend-py''; description = "Ruff format check (backend-py, cached)"; };
     "format-functions-check"  = { exec = ''exec devenv tasks run format-check:functions''; description = "Deno fmt check (edge functions, cached)"; };
 
@@ -2024,6 +2073,7 @@ in
         format-scripts
         format-frontend
         format-drizzle
+        format-cloudflare
         format-backend-py
         format-functions
         tf-fmt
@@ -2042,6 +2092,7 @@ in
     "type-check-frontend"   = { exec = ''exec devenv tasks run type-check:frontend''; description = "TS type check (frontend, cached)"; };
     "type-check-mobile"     = { exec = ''exec devenv tasks run type-check:mobile''; description = "TS type check (mobile, cached)"; };
     "type-check-drizzle"    = { exec = ''exec devenv tasks run type-check:drizzle''; description = "TS type check (drizzle, cached)"; };
+    "type-check-cloudflare" = { exec = ''exec devenv tasks run type-check:cloudflare''; description = "TS type check (cloudflare workers, cached)"; };
     "type-check-backend-py" = { exec = ''exec devenv tasks run type-check:backend-py''; description = "ty type check (backend-py, cached)"; };
     "check-functions"       = { exec = ''exec devenv tasks run type-check:functions''; description = "Deno check (edge functions, cached)"; };
 
@@ -2081,6 +2132,30 @@ in
     # `deno test --allow-all` を回すのと同じ位置づけ。
     # Refs: https://supabase.com/docs/guides/deployment/ci/testing
     "test-functions"  = { exec = ''cd "$DEVENV_ROOT/supabase/functions" && exec deno test --allow-all "$@"''; description = "Edge Functions unit tests (Deno)"; };
+    # Workers は workerd 上（@cloudflare/vitest-plugin）で走る。vp は Node で起動する（cf / miniflare は Bun 非対応）。
+    "test-cloudflare" = { exec = ''cd "$DEVENV_ROOT/cloudflare" && exec node node_modules/.bin/vp test run "$@"''; description = "vp test on workerd (cloudflare workers + scripts)"; };
+
+    # ---------- Cloudflare（cloudflare/workers/*。cf CLI が標準。Wrangler 設定ファイルは置かない）----------
+    # cf は Node 専用（Bun ランタイム非対応）。テレメトリは送らない。Wrangler は入れない
+    # （ログは `cf observability tail`、secret は `cf workers secrets` で足りる）。
+    # 名前 → D1 id の解決・マイグレーション・デプロイの順序は cloudflare/scripts/worker.ts が持つ。
+    "cf" = {
+      exec = ''CF_SEND_TELEMETRY=false exec node "$DEVENV_ROOT/cloudflare/node_modules/.bin/cf" "$@"'';
+      description = "Cloudflare cf CLI (run inside cloudflare/workers/<name>)";
+    };
+    "dev-cloudflare" = {
+      exec = ''exec node "$DEVENV_ROOT/cloudflare/scripts/worker.ts" dev "$@"'';
+      description = "cf dev for a Worker after applying local D1 migrations (dev-cloudflare <worker>)";
+    };
+    "migrate-cloudflare" = {
+      exec = ''exec node "$DEVENV_ROOT/cloudflare/scripts/worker.ts" migrate "$@"'';
+      description = "Apply D1 migrations (migrate-cloudflare <worker> --local | --mode <production|staging|dev>)";
+    };
+    # 本番デプロイの正規経路は GitHub Actions（deploy-cloudflare.yml）。ローカルからは --dry-run を基本にする。
+    "deploy-cloudflare" = {
+      exec = ''exec node "$DEVENV_ROOT/cloudflare/scripts/worker.ts" deploy "$@"'';
+      description = "Resolve D1 by name, migrate, build and deploy (deploy-cloudflare <worker> --mode <production|staging|dev> [--dry-run])";
+    };
     # NOTE: `test` という名前は bash 組み込みコマンド（`[` と等価）と衝突し、
     # PATH 上の同名スクリプトより builtin が優先される。CI で `run: test` を呼ぶと
     # 引数なしの builtin `test` が exit 1 を返してジョブが落ちるため、`unit-test`
@@ -2298,7 +2373,7 @@ in
   # Pre-commit hooks（devenv shell 進入時に .git/hooks/ へ自動インストール）
   #
   # 設計方針 (詳細は docs/_research/2026-04-28-devenv-quality-checks.md):
-  #   - **git-hooks.nix のビルトインフックを使う** (`biome.enable = true` 等)
+  #   - **git-hooks.nix のビルトインフックを使う** (`ruff.enable = true` 等)
   #   - 各ビルトインは types_or / files / pass_filenames が適切にプリセット済み
   #   - pass_filenames = true (デフォルト) で **変更ファイルだけ** がツールに渡される
   #     → コミット時の lint が <200ms で完結 (full project lint と段違いに高速)
@@ -2311,27 +2386,23 @@ in
   #    `devenv:enterTest` 側の task を巻き込まなくなった。2.3.1 までは task グラフから外す回避策が要った）。
 
   git-hooks.hooks = {
-    # ----- JS/TS/JSON: Biome (frontend + drizzle 共通) -----
-    # ビルトインの types_or = [ "javascript" "jsx" "ts" "tsx" "json" ]
-    # biome は ancestor lookup で biome.json を見つけるので frontend/ と drizzle/ 両方カバー
+    # ----- JS/TS/JSON/CSS: Oxfmt (frontend / drizzle / cloudflare / scripts 共通) -----
+    # 設定はリポジトリ直下の .oxfmtrc.json 1 つ（各 workspace の vite.config.ts の fmt も同じ JSON を読む）。
     #
-    # NOTE: --write を付けない（check モード）。理由:
-    #   - prek の patch 機構と biome --write の組み合わせで毎回「files were modified」
-    #     と報告されてループする現象が発生する（staged content と working tree が
-    #     一致していても biome が再書き込みするため）。
-    #   - auto-fix は scripts (`lint`, `format`) や IDE 連携で行う。
-    #     pre-commit の役割は「壊れたコードを通さないゲート」で十分。
-    biome = {
+    # NOTE: --check で回す（書き換えない）。prek の patch 機構と --write の組み合わせは
+    #   「files were modified」ループを起こす。auto-fix は `format` script / IDE で行う。
+    workspace-oxfmt = {
       enable = true;
-      # --no-errors-on-unmatched: biome.json で除外されたファイル
-      # (skills-lock.json 等) のみが渡されたケースで exit 1 になるのを抑止。
-      entry = lib.mkForce ''${pkgs.bash}/bin/bash -c 'exec node "$(git rev-parse --show-toplevel)/frontend/node_modules/@biomejs/biome/bin/biome" check --no-errors-on-unmatched "$@"' --'';
+      name = "Oxfmt";
+      files = "^(frontend/|drizzle/|cloudflare/|scripts/)";
+      types_or = [ "javascript" "jsx" "ts" "tsx" "json" "css" ];
+      entry = lib.mkForce ''${pkgs.bash}/bin/bash -c 'cd "$(git rev-parse --show-toplevel)" && exec node frontend/node_modules/oxfmt/bin/oxfmt -c .oxfmtrc.json --check --no-error-on-unmatched-pattern "$@"' --'';
     };
 
     workspace-oxlint = {
       enable = true;
       name = "Oxlint";
-      files = "^(frontend/|drizzle/|scripts/|\\.oxlintrc\\.json$)";
+      files = "^(frontend/|drizzle/|cloudflare/|scripts/|\\.oxlintrc\\.json$)";
       types_or = [ "javascript" "jsx" "ts" "tsx" "json" ];
       entry = lib.mkForce ''${pkgs.bash}/bin/bash -c 'exec node "$(git rev-parse --show-toplevel)/scripts/toolchain/lint-check.mjs" hook "$@"' --'';
     };

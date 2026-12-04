@@ -52,6 +52,11 @@ backend_urls = {
   production = "https://myapp.vercel.app"
 }
 
+# ── Cloudflare（PROJECT.md の platform に cloudflare を含む場合のみ）──────────────
+# 1 アカウントに環境（cf の --mode）ごとの Worker / D1 / R2 を置く（production は素の名前、他は -<mode>）。
+# API token は秘密なので書かない（Doppler の dev/stg/prd に CLOUDFLARE_API_TOKEN → GitHub へ sync）。
+# cloudflare_account_id = "<account id>"
+
 # ── Doppler ───────────────────────────────────────────────────────────────
 # 省略すると app_name。doppler.yaml の project 名と一致させる。
 # doppler_project = "myapp"

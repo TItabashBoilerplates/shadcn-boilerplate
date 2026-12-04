@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@workspace/ui/components/dropdown-menu'
 import { LogOut, User } from 'lucide-react'
+
 import { signOut } from '@/features/auth'
 import { useRouter } from '@/shared/lib/i18n'
 

@@ -1,5 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl'
+
 import { routing } from '@/shared/config/i18n'
+
 import LocaleSwitcherSelect from './LocaleSwitcherSelect'
 
 /**

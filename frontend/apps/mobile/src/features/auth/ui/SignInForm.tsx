@@ -1,7 +1,9 @@
 import { Button, ButtonText, Pressable, Text, VStack } from '@workspace/native-ui/components'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+
 import { useI18n } from '@/shared/hooks'
+
 import type { AuthResult } from '../model/types'
 import { AuthField } from './AuthField'
 import { AuthMessage } from './AuthMessage'

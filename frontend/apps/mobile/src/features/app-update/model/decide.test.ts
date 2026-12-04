@@ -12,7 +12,8 @@
  *
  * 実装: ./decide.ts / 運用: docs/mobile/app-update-runbook.md
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
+
 import { decideUpdateAction } from './decide'
 import type { ReleasePolicy } from './types'
 

@@ -2,6 +2,7 @@
 
 import { useFormattedDate } from '@workspace/ui/hooks/use-formatted-date'
 import { useLocale, useTranslations } from 'next-intl'
+
 import type { DesktopRelease } from '../model/latestRelease'
 
 /**

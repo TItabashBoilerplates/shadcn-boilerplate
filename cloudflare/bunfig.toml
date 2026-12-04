@@ -1,0 +1,4 @@
+# Cloudflare のツール群（agents/vite が文字列で解決する Babel plugin など）は npm の hoisted 配置を前提にしている。
+# bun の isolated linker だと workspace ルートから解決できず `Cannot find package '@babel/plugin-proposal-decorators'` になる。
+[install]
+linker = "hoisted"

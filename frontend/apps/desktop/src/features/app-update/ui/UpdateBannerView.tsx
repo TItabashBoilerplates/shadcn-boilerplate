@@ -1,6 +1,7 @@
 import { Button } from '@workspace/ui'
 import { cn } from '@workspace/ui/lib/utils'
 import { Download, X } from 'lucide-react'
+
 import { downloadPercent, type UpdateStatus } from '../model/updateFlow'
 
 /**

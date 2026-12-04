@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+
 import { UpdateBanner } from '@/features/app-update'
 import { HomePage } from '@/views/home'
+
 import './app/styles/globals.css'
 
 const container = document.getElementById('root')

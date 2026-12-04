@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { createRequire } from 'node:module'
-import { describe, expect, it } from 'vitest'
+
+import { describe, expect, it } from 'vite-plus/test'
 import * as z from 'zod'
 
 const require = createRequire(import.meta.url)

@@ -5,7 +5,9 @@ import {
   passwordsMatch,
   resolveAuthError,
 } from '@workspace/auth/validation'
+
 import { supabase } from '@/shared/lib/supabase'
+
 import type { AuthResult } from '../model/types'
 
 /**

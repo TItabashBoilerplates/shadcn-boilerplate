@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
+
 import { AUTH_ERROR_MESSAGE_KEYS } from './errors'
 import { AUTH_SUCCESS_KEYS, AUTH_VALIDATION_KEYS } from './message-keys'
 

@@ -33,59 +33,60 @@
  * 挙動を申告と突き合わせており、食い違うと**アプリの削除やアカウントの警告**につながる。
  * SDK を足したら（広告 / 解析 / クラッシュレポート / プッシュ）この CSV も更新する。
  */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { api, PKG } from "./play-api-client.mjs";
-import { APP_DIR, banner, DRY, log } from "./store-config.mjs";
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const args = process.argv.slice(2);
+import { api, PKG } from './play-api-client.mjs'
+import { APP_DIR, banner, DRY, log } from './store-config.mjs'
+
+const args = process.argv.slice(2)
 const value = (name) => {
-	const i = args.indexOf(`--${name}`);
-	return i >= 0 ? args[i + 1] : undefined;
-};
-
-/** 既定の置き場。派生プロジェクトはここに Play からエクスポートした CSV を置く */
-const DEFAULT_PATH = join(APP_DIR, "store-listing", "play-data-safety.csv");
-const csvPath = value("file") ?? DEFAULT_PATH;
-
-banner("Google Play: Data safety の申告");
-
-if (!existsSync(csvPath)) {
-	throw new Error(
-		`Data safety の CSV がありません: ${csvPath}\n\n` +
-			"  取得方法（Play Console でこの操作だけ human が必要。以降は CSV が正本）:\n" +
-			"    1. Play Console → 対象アプリ → ポリシー → アプリのコンテンツ\n" +
-			"    2. 「データセーフティ」→ 開始 / 管理\n" +
-			"    3. 右上の「CSV にエクスポート」でダウンロード\n" +
-			`    4. ${csvPath} に置く\n\n` +
-			"  --file で別のパスも指定できます",
-	);
+  const i = args.indexOf(`--${name}`)
+  return i >= 0 ? args[i + 1] : undefined
 }
 
-const safetyLabels = readFileSync(csvPath, "utf8");
+/** 既定の置き場。派生プロジェクトはここに Play からエクスポートした CSV を置く */
+const DEFAULT_PATH = join(APP_DIR, 'store-listing', 'play-data-safety.csv')
+const csvPath = value('file') ?? DEFAULT_PATH
 
-if (safetyLabels.trim() === "") {
-	throw new Error(`CSV が空です: ${csvPath}`);
+banner('Google Play: Data safety の申告')
+
+if (!existsSync(csvPath)) {
+  throw new Error(
+    `Data safety の CSV がありません: ${csvPath}\n\n` +
+      '  取得方法（Play Console でこの操作だけ human が必要。以降は CSV が正本）:\n' +
+      '    1. Play Console → 対象アプリ → ポリシー → アプリのコンテンツ\n' +
+      '    2. 「データセーフティ」→ 開始 / 管理\n' +
+      '    3. 右上の「CSV にエクスポート」でダウンロード\n' +
+      `    4. ${csvPath} に置く\n\n` +
+      '  --file で別のパスも指定できます'
+  )
+}
+
+const safetyLabels = readFileSync(csvPath, 'utf8')
+
+if (safetyLabels.trim() === '') {
+  throw new Error(`CSV が空です: ${csvPath}`)
 }
 
 // 行数だけ出す。中身は申告内容（＝公開情報だが量が多い）なのでログに流さない
-const rows = safetyLabels.trim().split(/\r?\n/).length;
-log(`CSV: ${csvPath}（${rows} 行）`);
+const rows = safetyLabels.trim().split(/\r?\n/).length
+log(`CSV: ${csvPath}（${rows} 行）`)
 
 if (DRY) {
-	log(
-		"\n[dry-run] POST /applications/" +
-			`${PKG}/dataSafety を実行しません\n` +
-			"  ⚠️ このエンドポイントは edits のトランザクションに乗りません。\n" +
-			"     実行すると commit 無しでその場で反映されます（取り消せません）",
-	);
-	process.exit(0);
+  log(
+    '\n[dry-run] POST /applications/' +
+      `${PKG}/dataSafety を実行しません\n` +
+      '  ⚠️ このエンドポイントは edits のトランザクションに乗りません。\n' +
+      '     実行すると commit 無しでその場で反映されます（取り消せません）'
+  )
+  process.exit(0)
 }
 
-await api("POST", `/applications/${PKG}/dataSafety`, { safetyLabels });
+await api('POST', `/applications/${PKG}/dataSafety`, { safetyLabels })
 
 log(
-	"\n✓ Data safety を反映しました\n" +
-		"  Play Console の「アプリのコンテンツ」で内容を確認できます\n" +
-		"  ⚠️ 申告は実装と一致している必要があります（SDK を足したら CSV も更新する）",
-);
+  '\n✓ Data safety を反映しました\n' +
+    '  Play Console の「アプリのコンテンツ」で内容を確認できます\n' +
+    '  ⚠️ 申告は実装と一致している必要があります（SDK を足したら CSV も更新する）'
+)

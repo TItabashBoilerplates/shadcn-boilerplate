@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
+
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 import { errorResult, pendingResult, successResult } from './storyResults'
 

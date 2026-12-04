@@ -1,4 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
+
 import { CheckoutSuccessView } from '@/views/checkout'
 import { Header } from '@/widgets/header'
 

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context'
+
 import { Text } from '../text'
 import { SafeAreaView } from './index'
 

@@ -1,5 +1,6 @@
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils'
 import { View, type ViewProps } from 'react-native'
+
 import { hstackStyle } from './variants'
 
 type HStackProps = ViewProps & VariantProps<typeof hstackStyle> & { className?: string }

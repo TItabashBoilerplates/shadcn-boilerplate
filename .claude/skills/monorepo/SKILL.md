@@ -1,6 +1,6 @@
 ---
 name: monorepo
-description: 本リポジトリの Frontend モノレポ実装のベストプラクティス。Bun workspace + Turborepo + FSD の責務分担、packages/ の依存の向き、デザインシステム（@workspace/tokens を正本とし Web/Native でクラス文字列は共有しない）の階層、CSS エントリの持ち方、Vercel Microfrontends 運用、新規パッケージ / 新規アプリ（デスクトップ含む）の追加手順を提供。packages/ や apps/ にコードを足す・移す・共通化する、@workspace/* の import 先に迷う、UI やトークンをプラットフォーム間で共有する、パッケージ間の依存の向きを判断する、といった場面では必ず最初に起動すること。
+description: 本リポジトリの Frontend モノレポ実装のベストプラクティス。Bun workspace + Vite+（`vp run` = Vite Task）+ FSD の責務分担、packages/ の依存の向き、デザインシステム（@workspace/tokens を正本とし Web/Native でクラス文字列は共有しない）の階層、CSS エントリの持ち方、Vercel Microfrontends 運用、新規パッケージ / 新規アプリ（デスクトップ含む）の追加手順を提供。packages/ や apps/ にコードを足す・移す・共通化する、@workspace/* の import 先に迷う、UI やトークンをプラットフォーム間で共有する、パッケージ間の依存の向きを判断する、といった場面では必ず最初に起動すること。
 ---
 
 # Frontend モノレポ + FSD アーキテクチャ
@@ -148,12 +148,12 @@ apps/*  →  packages/ui | native-ui | auth | query | app | ...
 dev-all                          # 軽量セット + 全 frontend apps (web + mobile)
 dev-web                          # Web のみ + 軽量セット
 dev-mobile                       # Mobile (Metro non-interactive) + 軽量セット
-frontend                         # `cd frontend && turbo dev` (devenv 外、対話的 TUI)
+frontend                         # `cd frontend && vp run -r --parallel dev` (devenv 外)
 
 # ビルド・チェック
 build-frontend                   # Next.js production build
 type-check-frontend              # TypeScript 型チェック
-lint-frontend                    # Biome lint
+lint-frontend                    # vp lint（Oxlint）+ 各アプリの FSD 境界
 ci-check                         # 全プロジェクト CI チェック
 ```
 
@@ -178,7 +178,7 @@ example.com
 | `basePath` | **使わない**（Vercel Microfrontends 非対応）。パス割り当ては `microfrontends.json` で行う |
 | **認証・認可の分離** | **アプリごとに認証スタックを分ける**。メイン(web) = Supabase Auth、管理者(admin) = **Better Auth**（追加）。別システム = 別 cookie（`sb-<ref>-auth-token` / `better-auth.session_token`）で単一ドメインでも自然分離。**Supabase Auth 単独でアプリ間分離することは基本しない** |
 | admin の Better Auth | `basePath` を `/admin/api/auth`（admin 専有パス配下）に。route handler は `app/admin/api/auth/[...all]/`。DB は Supabase Postgres を Drizzle で共有（`generate` → drizzle migration）。認可は `admin`/`organization` プラグイン + `auth.api.getSession()` でガード。着手前に `better-auth-best-practices` Skill を起動 |
-| ローカル開発 | Turborepo 統合で proxy 自動起動（既定 `http://localhost:3024`）。`dev-web` / `dev-all` を使う |
+| ローカル開発 | 本リポジトリは Turborepo を使わないので proxy は自動起動しない。web に `"proxy": "microfrontends proxy microfrontends.json --local-apps web"` を足し、`dev` と並行で動かす（既定 `http://localhost:3024`。`vercel-microfrontends` の "Without Turborepo"） |
 | devenv | `devenv.nix` の `frontendApps` に 1 行追加すると process / `dev-<name>` / `dev-all` が自動連動 |
 
 **やってはいけないこと:** admin に Next.js `basePath` を設定する（Better Auth の `basePath` は別物で使う）/ 認証を Supabase Auth 単独でアプリ間分離しようとする（admin は Better Auth を追加）/ Better Auth の認証 API を admin 専有パス外に置く / `@better-auth/cli migrate` で DB に直接当てる（Drizzle 経由）/ `microfrontends.json` を child 側にも置く / admin 専用 UI・feature を `packages/` に置く。
@@ -201,7 +201,7 @@ example.com
 
 | 目的 | スキル | 出典 |
 |------|--------|------|
-| turbo.json / タスクパイプライン / キャッシュ / `--filter` | **`turborepo`** | `vercel/turborepo`（公式） |
+| タスクパイプライン / 依存順 / `--filter` | `vp run`（設定は `frontend/vite.config.ts` の `run.tasks` と各 package.json の scripts）。`vp help run` で確認 | Vite+ 公式 |
 | FSD のレイヤー・スライス設計 | **`feature-sliced-design`** | `feature-sliced/skills`（公式） |
 | マイクロフロントエンド合成 | **`vercel-microfrontends`** | `vercel-labs`（公式） |
 | Mobile UI の実装規約 | `gluestack` → `gluestack-ui-v5`（公式） | 本リポジトリ / gluestack |

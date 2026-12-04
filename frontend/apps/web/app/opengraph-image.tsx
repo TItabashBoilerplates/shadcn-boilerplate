@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+
 import { APP_NAME } from '@/shared/config/app'
 
 export const alt = APP_NAME

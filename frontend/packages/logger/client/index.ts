@@ -1,4 +1,5 @@
 import log from 'loglevel'
+
 import type { LogContext, Logger, LogLevel } from '../types'
 
 /**

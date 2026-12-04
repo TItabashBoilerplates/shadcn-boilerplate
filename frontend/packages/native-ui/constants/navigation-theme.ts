@@ -7,6 +7,7 @@
  */
 
 import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native'
+
 import { Colors } from './theme'
 
 export const NavigationLightTheme: Theme = {

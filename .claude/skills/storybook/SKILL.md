@@ -624,10 +624,10 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 ```
 
-**解決策 2**: createElement を使用（Biome がインポートを type に変換する場合）
+**解決策 2**: createElement を使用（formatter / lint の自動修正がインポートを type に変換する場合）
 
 ```typescript
-// Biome が `import React` を `import type React` に変換してしまう場合
+// 自動修正で `import React` が `import type React` に変換されてしまう場合
 import { createElement, Fragment, type ReactNode } from "react";
 
 function Wrapper({ children }: { children: ReactNode }) {

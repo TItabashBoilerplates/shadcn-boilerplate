@@ -15,9 +15,7 @@
     "./validation": "./validation/index.ts"
   },
   "scripts": {
-    "type-check": "workspace-tsc --noEmit",
-    "lint:ci": "oxlint --no-error-on-unmatched-pattern .",
-    "lint": "oxlint --no-error-on-unmatched-pattern --fix ."
+    "type-check": "workspace-tsc --noEmit"
   },
   "dependencies": {
     "@workspace/client-supabase": "workspace:*",

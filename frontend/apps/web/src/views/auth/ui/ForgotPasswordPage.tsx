@@ -1,6 +1,8 @@
 import { KeyRound } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+
 import { ForgotPasswordForm, requestPasswordReset } from '@/features/auth'
+
 import { AuthCard } from './AuthCard'
 
 /**

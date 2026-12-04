@@ -1,6 +1,8 @@
 import { UserPlus } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+
 import { SignUpForm, signUpWithPassword } from '@/features/auth'
+
 import { AuthCard } from './AuthCard'
 
 /**

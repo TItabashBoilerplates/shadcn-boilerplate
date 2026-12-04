@@ -2,6 +2,7 @@
 
 import { assertResponsiveSizes } from '@workspace/client-supabase/storage-image'
 import Image, { type ImageLoaderProps, type ImageProps } from 'next/image'
+
 import { supabaseImageLoader } from '@/shared/lib/supabase-image'
 
 /**

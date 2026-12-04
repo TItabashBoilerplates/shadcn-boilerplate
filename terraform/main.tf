@@ -51,6 +51,9 @@ module "github" {
   # deploy-supabase.yml がこれを読んでデプロイ先を決めるので、これが継続デプロイの橋になる。
   # Doppler 経由にできない理由（SUPABASE_ prefix は登録不可）は modules/github/main.tf 参照。
   supabase_env_refs = module.supabase.env_refs
+
+  # Cloudflare Workers のデプロイ先（deploy-cloudflare.yml）。Cloudflare を使わないなら空。
+  cloudflare_account_id = var.cloudflare_account_id
 }
 
 # Supabase のサービス設定（Auth / API / Storage / メールテンプレート）と

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
+
 import { Box, Text, VStack } from '../components'
 import ParallaxScrollView from './parallax-scroll-view'
 

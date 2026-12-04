@@ -1,5 +1,6 @@
 import { getPasswordIssues, PASSWORD_MIN_LENGTH } from '@workspace/auth/validation'
 import { Text, VStack } from '@workspace/native-ui/components'
+
 import { useI18n } from '@/shared/hooks'
 
 /**

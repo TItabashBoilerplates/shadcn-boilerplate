@@ -1,0 +1,38 @@
+{
+  "$schema": "./frontend/node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "semi": false,
+  "trailingComma": "es5",
+  "sortImports": {},
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/storybook-static/**",
+    "**/.cache/**",
+    "**/src-tauri/target/**",
+    "**/src-tauri/gen/**",
+    "**/packages/types/schema.ts",
+    "**/packages/api-client/src/generated/**",
+    "**/next-env.d.ts",
+    "**/.cloudflare/**",
+    "**/.wrangler/**",
+    "**/migrations/**",
+    "**/*.md",
+    "**/*.mdx",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.html"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.css"],
+      "options": {
+        "singleQuote": false
+      }
+    }
+  ]
+}

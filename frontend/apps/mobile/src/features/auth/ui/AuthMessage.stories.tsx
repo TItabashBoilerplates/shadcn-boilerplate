@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
+
 import { AuthMessage } from './AuthMessage'
 
 /** 結果表示の共有部品。`accessibilityLiveRegion` で視覚以外にも結果を伝える。 */

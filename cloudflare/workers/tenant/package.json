@@ -1,0 +1,11 @@
+{
+  "name": "@cloudflare-workers/tenant",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "types": "cf workers types"
+  }
+}

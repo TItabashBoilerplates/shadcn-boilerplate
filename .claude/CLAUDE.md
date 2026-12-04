@@ -23,6 +23,7 @@
 |---|---|---|
 | `supabase`（ローカル）/ `supabase-prod`（本番、read-only） | Supabase インフラの調査・操作。`psql` / `curl` / `supabase` CLI の直叩き禁止 | `mcp-supabase.md` |
 | `doppler` | シークレットの読み書き。フェーズは **`PROJECT.md` の `doppler_phase`**。値はチャット / ログに出さない | `mcp-doppler.md` |
+| `cloudflare` | Cloudflare のドキュメント検索・アカウント上のリソース調査（OAuth）。操作・デプロイは `cf` CLI と devenv script | `cloudflare.md` |
 | `context7` | ライブラリの公式ドキュメント（上記手順 3） | `research.md` |
 | `magicuidesign` / `shadcn` / `playwright` / `chrome-devtools` / `maestro` | UI 部品の取得・ブラウザ操作・E2E | 各 Skill |
 

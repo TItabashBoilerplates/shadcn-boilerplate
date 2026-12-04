@@ -5,6 +5,7 @@ import { Input } from '@workspace/ui/components/input'
 import { Label } from '@workspace/ui/components/label'
 import { KeyRound } from 'lucide-react'
 import { useActionState, useState } from 'react'
+
 import { resendOtp, verifyOtp } from '../api'
 import type { AuthFormState, VerifyOTPFormProps } from '../model/types'
 

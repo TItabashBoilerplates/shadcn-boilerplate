@@ -137,6 +137,12 @@ variable "backend_urls" {
 # Doppler
 # ─────────────────────────────────────────────────────────────────────────────
 
+variable "cloudflare_account_id" {
+  description = "Cloudflare account id（repository の Actions variable CLOUDFLARE_ACCOUNT_ID になる）。PROJECT.md の platform に cloudflare が無いなら空"
+  type        = string
+  default     = ""
+}
+
 variable "doppler_project" {
   description = "Doppler project 名。空にすると app_name を使う（doppler.yaml と一致させる）。"
   type        = string

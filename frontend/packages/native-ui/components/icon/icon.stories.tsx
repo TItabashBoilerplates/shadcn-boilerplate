@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Path } from 'react-native-svg'
+
 import { createIcon, Icon } from './index'
 
 const SIZES = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl'] as const

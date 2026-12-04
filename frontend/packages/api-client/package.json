@@ -11,9 +11,7 @@
   },
   "scripts": {
     "generate": "bun run scripts/generate.ts",
-    "type-check": "workspace-tsc --noEmit",
-    "lint:ci": "oxlint --no-error-on-unmatched-pattern .",
-    "lint": "oxlint --no-error-on-unmatched-pattern --fix ."
+    "type-check": "workspace-tsc --noEmit"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "0.99.0",

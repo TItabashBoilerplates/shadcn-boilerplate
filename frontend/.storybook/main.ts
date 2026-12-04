@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import type { StorybookConfig } from '@storybook/react-native-web-vite'
 import type { PluginOption } from 'vite'
 

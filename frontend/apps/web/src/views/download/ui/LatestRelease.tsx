@@ -1,4 +1,5 @@
 import { Skeleton } from '@workspace/ui'
+
 import { fetchLatestDesktopRelease } from '../model/latestRelease'
 import { LatestReleaseLine } from './LatestReleaseLine'
 

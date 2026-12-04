@@ -6,8 +6,9 @@ import {
   CardTitle,
 } from '@workspace/ui/components/card'
 import { Separator } from '@workspace/ui/components/separator'
-import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { redirect } from 'next/navigation'
+
 import {
   ChangeEmailForm,
   ChangePasswordForm,

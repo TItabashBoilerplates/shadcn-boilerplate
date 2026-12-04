@@ -4,16 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --port 1420 --strictPort",
-    "build": "vite build",
-    "preview": "vite preview --port 1420 --strictPort",
+    "dev": "vp dev --port 1420 --strictPort",
+    "build": "vp build",
+    "preview": "vp preview --port 1420 --strictPort",
     "type-check": "workspace-tsc --noEmit",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "lint:fsd": "oxlint --deny-warnings --no-error-on-unmatched-pattern -c oxlint.config.mjs .",
-    "lint:ci": "oxlint --deny-warnings --no-error-on-unmatched-pattern -c oxlint.config.mjs .",
-    "lint": "oxlint --deny-warnings --no-error-on-unmatched-pattern -c oxlint.config.mjs . --fix"
+    "lint:fsd": "vp lint --deny-warnings -c oxlint.config.mjs .",
+    "lint:ci": "vp lint --deny-warnings -c oxlint.config.mjs .",
+    "lint": "vp lint --deny-warnings -c oxlint.config.mjs --fix ."
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
@@ -33,6 +33,6 @@
     "@vitejs/plugin-react": "^6.3.0",
     "@workspace/tsc": "workspace:*",
     "tailwindcss": "^4.3.5",
-    "vite": "8.3.8"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
   }
 }

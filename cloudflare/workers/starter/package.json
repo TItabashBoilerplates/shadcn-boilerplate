@@ -1,0 +1,20 @@
+{
+  "name": "@cloudflare-workers/starter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "types": "cf workers types"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "cloudflare": {
+    "d1": {
+      "name": "starter-db",
+      "localId": "72a3dbe7-40b2-4271-87fe-f05075835403"
+    }
+  }
+}

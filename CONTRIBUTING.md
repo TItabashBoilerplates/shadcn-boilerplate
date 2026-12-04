@@ -64,11 +64,11 @@ shadcn-boilerplateへのコントリビューションに興味を持ってい�
 
 統一規約は [`README.md`](README.md#unified-code-quality) と `.claude/rules/` 配下を参照。
 
-### Frontend & Drizzle (Biome)
+### Frontend & Drizzle (Vite+)
 
 ```bash
-lint-frontend         # Biome lint (auto-fix)
-format-frontend       # Biome format (auto-fix)
+lint-frontend         # vp lint (auto-fix)
+format-frontend       # vp fmt (auto-fix)
 type-check-frontend   # tsc --noEmit (キャッシュあり)
 
 lint-drizzle

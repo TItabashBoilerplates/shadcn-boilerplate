@@ -68,7 +68,7 @@ Skill は公式ベストプラクティスの取り込み口であり、**Skill 
 | DB スキーマ・クエリ・インデックス | `supabase-postgres-best-practices`（Postgres 性能ルール）+ `drizzle` + `rls` |
 | 行レベル権限 | `rls`（`(SELECT auth.uid())` ラッパー・TO ロール・index・EXPLAIN 検証） |
 | フロントのコード配置・依存方向 | `fsd` + `feature-sliced-design`（公式 v2.1） |
-| パッケージ / アプリの追加・共通化 | `monorepo` + `turborepo` |
+| パッケージ / アプリの追加・共通化 | `monorepo` |
 | Python サービス・パッケージの追加 | `python-monorepo` + `fastapi` |
 | 画面・UI の設計 | `ui-ux-pro-max`（起点）→ `frontend-design` / `shadcn` / `gluestack` / `mobile-uiux` |
 | LLM・生成 AI を使う機能 | `ai-usage-metering`（集計軸は後から足せない）+ `langchain` / `fal` |

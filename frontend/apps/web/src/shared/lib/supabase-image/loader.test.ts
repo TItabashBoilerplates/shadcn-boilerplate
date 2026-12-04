@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+
 import { supabaseImageLoader } from './loader'
 
 const SUPABASE_URL = 'https://abcdefghijklmnop.supabase.co'

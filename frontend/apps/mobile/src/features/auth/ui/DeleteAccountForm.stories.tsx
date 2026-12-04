@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
+
 import { DeleteAccountForm } from './DeleteAccountForm'
 import { errorResult, pendingResult, successResult } from './storyResults'
 

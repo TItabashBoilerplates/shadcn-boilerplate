@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+
+import { describe, expect, it } from 'vite-plus/test'
 
 /**
  * AI 設定の「層分離」を機械的に守る。
@@ -43,11 +44,14 @@ const IDENTITY_STATEMENTS = [
 
 const REQUIRED_KEYS = [
   'mode',
+  'platform',
   'distribution',
   'tenancy',
+  'tenant_isolation',
   'locales',
   'seo_public_pages',
   'supabase_plan',
+  'cloudflare_plan',
   'doppler_phase',
   'services.stripe',
   'services.revenuecat',
@@ -61,10 +65,13 @@ const REQUIRED_KEYS = [
 
 const ENUMS: Record<string, readonly string[]> = {
   mode: ['boilerplate', 'product'],
+  platform: ['supabase', 'cloudflare', 'supabase+cloudflare'],
   distribution: ['web', 'web+mobile', 'mobile'],
   tenancy: ['personal', 'organization'],
+  tenant_isolation: ['row', 'database'],
   seo_public_pages: ['true', 'false'],
-  supabase_plan: ['free', 'pro', 'team', 'enterprise'],
+  supabase_plan: ['free', 'pro', 'team', 'enterprise', 'n/a'],
+  cloudflare_plan: ['free', 'paid', 'n/a'],
   doppler_phase: ['full-access', 'protected'],
 }
 for (const key of REQUIRED_KEYS) {
@@ -117,6 +124,9 @@ function listMarkdownFiles(dir: string): string[] {
 const manifest = read(PROJECT_MANIFEST)
 const values = parseFrontmatter(manifest)
 const mode = values.get('mode')
+const platform = values.get('platform')
+const usesSupabase = platform?.split('+').includes('supabase') ?? false
+const usesCloudflare = platform?.split('+').includes('cloudflare') ?? false
 
 describe('PROJECT.md（プロダクト層）', () => {
   it('必須キーがすべてある（派生先が項目を消せない）', () => {
@@ -141,6 +151,33 @@ describe('PROJECT.md（プロダクト層）', () => {
   })
 })
 
+describe('platform と plan の整合（使わない側の plan は n/a）', () => {
+  it.each([
+    ['supabase_plan', 'supabase'],
+    ['cloudflare_plan', 'cloudflare'],
+  ] as const)('%s', (planKey, provider) => {
+    if (platform === PLACEHOLDER || platform === undefined) return
+    const plan = values.get(planKey)
+    if (plan === PLACEHOLDER) return
+    const uses = platform.split('+').includes(provider)
+    expect(
+      uses ? plan !== 'n/a' : plan === 'n/a',
+      `platform: ${platform} なのに ${planKey}: ${plan}（使うなら plan を決め、使わないなら n/a）`
+    ).toBe(true)
+  })
+})
+
+describe('tenant_isolation（テナントごとに DB を分けるなら Cloudflare が要る）', () => {
+  it('database を選ぶなら platform に cloudflare を含む（platform.md §4）', () => {
+    const isolation = values.get('tenant_isolation')
+    if (isolation !== 'database' || platform === PLACEHOLDER || platform === undefined) return
+    expect(
+      usesCloudflare,
+      `tenant_isolation: database は Cloudflare（Durable Objects の SQLite）で実現する。platform: ${platform}`
+    ).toBe(true)
+  })
+})
+
 describe(`mode: ${mode}`, () => {
   if (mode === 'product') {
     it('決定事項に TODO が残っていない（推測で埋めさせない）', () => {
@@ -154,8 +191,12 @@ describe(`mode: ${mode}`, () => {
       )
     })
 
-    it('supabase/config.toml がある（Config-as-Code が効く状態）', () => {
-      expect(existsSync(join(REPO_ROOT, 'supabase/config.toml'))).toBe(true)
+    it('Supabase を使うなら supabase/config.toml がある（Config-as-Code が効く状態）', () => {
+      expect(existsSync(join(REPO_ROOT, 'supabase/config.toml'))).toBe(usesSupabase)
+    })
+
+    it('Cloudflare を使うなら cloudflare/ workspace がある', () => {
+      if (usesCloudflare) expect(existsSync(join(REPO_ROOT, 'cloudflare/package.json'))).toBe(true)
     })
   } else {
     it('supabase/config.toml を置かない（値が派生先ごとに異なるため雛形に含めない）', () => {

@@ -1,8 +1,9 @@
 import { verify } from 'node:crypto'
 import { createRequire } from 'node:module'
+
 import type * as ExpoCertificates from '@expo/code-signing-certificates'
 import type * as GlobModule from 'glob'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 
 const require = createRequire(import.meta.url)
 

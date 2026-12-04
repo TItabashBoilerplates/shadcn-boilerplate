@@ -44,6 +44,7 @@ Codex の標準探索先 `.agents/skills/claude` は `.claude/skills/` への相
 | **Architecture** | Feature Sliced Design (FSD) |
 | **i18n** | next-intl（ロケールは `PROJECT.md` の `locales`） |
 | **Backend** | FastAPI (Python, `backend-py/` uv workspace), Supabase Edge Functions (Deno) |
+| **Edge / 子システム** | Cloudflare Workers（`cloudflare/`。D1 / R2 / KV / Durable Objects / Agents SDK。CLI は `cf`）。使うかどうかは `PROJECT.md` の `platform` |
 | **Database** | PostgreSQL, Drizzle ORM, pgvector |
 | **Auth** | Supabase Auth |
 | **AI/ML** | LangChain/LangGraph, fal（画像生成の既定は `openai/gpt-image-2`）, LiveKit。使用量計測は標準で設計に含める |
@@ -53,16 +54,17 @@ Codex の標準探索先 `.agents/skills/claude` は `.claude/skills/` への相
 | `frontend/`（web / mobile / packages）, `drizzle/` | **Bun**（`ni` / `nr` / `nlx` で抽象化。`nr dev` = `bun run dev`） |
 | `backend-py/` | **uv**（workspace root から `--all-packages`） |
 | `supabase/functions/` | **Deno** |
+| `cloudflare/` | **Bun**（パッケージ管理）+ **Node**（`cf` / `vp test` の実行） |
 
 ## Development toolchain
 
-JS/TS の主 lint は Oxlint、TS 型チェックは tsrs、Python 型チェックは ty。Biome は format・import assist と未移行 lint、Ruff は Python lint・format を担当する。移行状況と残る互換性制約は `docs/designs/rust-toolchain-migration.md` に記録する。
+JS/TS は **Vite+（`vp`）** に寄せている: lint は Oxlint（`vp lint`）、format は Oxfmt（`vp fmt`）、テストは Vitest（`vp test`）、モノレポのタスク実行は Vite Task（`vp run`。Turborepo は使わない）。設定の正本はリポジトリ直下の `.oxlintrc.json` / `.oxfmtrc.json`。TS 型チェックは tsrs、Python 型チェックは ty、Ruff は Python lint・format を担当する。移行状況と残る互換性制約は `docs/designs/rust-toolchain-migration.md` に記録する。
 
 Python テストは pytest-xdist の並列実行が既定（初期値2 worker）。AI エージェントは CPU・RAM・外側の並列タスクを見て `test-backend-py -n 4` / `-n auto --maxprocesses 4` 等で調整する。`-n 0` はデバッグ用。小規模スイートでは直列の方が速いことがあるが、並列優先はユーザーの選択である。
 
 ## Commands（MANDATORY: devenv のみ）
 
-**すべて devenv の scripts（PATH 直結）か `devenv tasks run <name>` で実行する。** `bun run biome` /
+**すべて devenv の scripts（PATH 直結）か `devenv tasks run <name>` で実行する。** `bunx vp lint` / `vp fmt` /
 `uv run ruff` / `npx tsc` / `make` の直叩きは禁止（`.claude/rules/commands.md`）。一覧は `devenv tasks list`。
 
 ```bash
@@ -80,7 +82,7 @@ ci-check                       # = devenv tasks run ci:check（キャッシュ�
 devenv tasks run devenv:git-hooks:run   # 全ファイルに hook を掛けたいとき（shell 進入では走らない）
 
 # Tests
-unit-test                      # frontend(Vitest) + drizzle(bun test) + backend-py(pytest) + functions(Deno)
+unit-test                      # frontend(vp test) + drizzle(bun test) + backend-py(pytest) + functions(Deno) + cloudflare(vp test on workerd)
 test-frontend / test-drizzle / test-backend-py / test-functions / test-db(pgTAP)
 e2e / e2e-web / e2e-mobile / e2e-ui   # Maestro（--env local|staging|production）
 build-storybook && \
@@ -110,6 +112,12 @@ desktop-release                    # 配布リリース（GitHub Actions desktop
 desktop-updater-keygen             # 自動更新の署名鍵と endpoint を配線（**初回はこれから**。鍵は永続）
 desktop-wire-signing               # Apple 署名/公証 + updater 鍵を Doppler → GitHub secrets へ
                                    # → .claude/skills/desktop-release/ / docs/desktop/release-runbook.md
+
+# Cloudflare Workers（cloudflare/。PROJECT.md の platform に cloudflare を含むとき）
+dev-cloudflare <worker>            # ローカル D1 にマイグレーション → cf dev
+migrate-cloudflare <worker> --local | --mode <production|staging|dev>
+deploy-cloudflare <worker> --mode <mode> --dry-run   # 実デプロイは GitHub Actions（deploy-cloudflare.yml）
+cf <...>                           # cf CLI（Wrangler は使わない）→ .claude/skills/cloudflare-stack/
 ```
 
 - Profile: `local` が既定。`-P dev|staging|production` で env を上書き。**`devenv tasks run` をリモート profile で叩くときは `ENV=<profile>` を前置**（`-P` だけだと ENV=local のまま）。
@@ -131,8 +139,9 @@ desktop-wire-signing               # Apple 署名/公証 + updater 鍵を Dopple
 | `tdd.md` | テスト先行（Red → Green）。UI は Storybook。終了時 All Green | 常時 |
 | `ui-testing.md` | UI は単体テストではなく Storybook。「ビルドが通った」で終わらせず描画を確認 | 常時 |
 | `error-handling.md` | 握りつぶし禁止。catch はログ + リスロー or Result 型。supabase-js の `{ error }` は必ず見る | 常時 |
+| `platform.md` | **バックエンドの置き場は `PROJECT.md` の `platform`**（Supabase / Cloudflare / 両方）。関心事ごとに持ち主を 1 つ。親 = Supabase・子 = Cloudflare の責務表と境界契約、テナントごとの D1 | 常時 |
 | `supabase-first.md` | supabase-js → Edge Functions → backend-py（LLM / エージェント / 長時間 / 複雑のみ）。Storage は private 既定 | 常時 |
-| `commands.md` | devenv コマンド必須。`devenv test` を verify に使わない。`scripts/` はルートの biome 設定 | 常時 |
+| `commands.md` | devenv コマンド必須。`devenv test` を verify に使わない。JS/TS の lint・format は Vite+（設定はルートの `.oxlintrc.json` / `.oxfmtrc.json`） | 常時 |
 | `mobile-release.md` | AI のビルド・リリース実行は明示的な `--local` のみ。CI/CD 内でも `--cloud` 不可。クラウドジョブの迂回起動も禁止 | 常時 |
 | `auto-generated.md` | `packages/types/schema.ts` 等の生成物は編集しない。正は `drizzle/schema/` | 常時 |
 | `mcp-supabase.md` | Supabase インフラの調査・操作は `supabase` / `supabase-prod`(read-only) MCP。psql / curl / CLI 直叩き禁止 | 常時 |
@@ -156,6 +165,7 @@ desktop-wire-signing               # Apple 署名/公証 + updater 鍵を Dopple
 | `edge-functions.md` | Edge Functions 規約 | paths |
 | `supabase-config.md` | サービス設定は `config.toml` に集約（`mode: product` から）。`[remotes.*]` 必須。DB だけ Drizzle | paths |
 | `store-review.md` | 第三者 AI 同意 / privacy manifest / target API 36 / 掲載情報と実装の一致 | paths |
+| `cloudflare.md` | `cloudflare/` の規約。`cf` CLI（Wrangler 設定なし）・D1 は名前で管理・追加のみのマイグレーション・workerd 上のテスト | paths |
 
 ## Skills（`.claude/skills/`）
 
@@ -177,6 +187,7 @@ desktop-wire-signing               # Apple 署名/公証 + updater 鍵を Dopple
 | `tauri` | デスクトップ（`apps/desktop`）の実装（IPC / capabilities / CSP / Linux 依存） |
 | `desktop-release` | デスクトップの Web 配布と自動更新。**署名鍵と endpoint は永続**（間違えると配布済みが更新不能） |
 | `edge-functions-mcp` | Edge Functions 上の MCP サーバ |
+| `cloudflare-stack` | `cloudflare/workers/*` の雛形・dev / deploy・Supabase 親 × Cloudflare 子の配線・テナントごとの D1（公式 `cloudflare` / `cf-cli` / `workers-best-practices` と併用） |
 | `onesignal` / `livekit` / `fal` | 公式 Skill が無い外部サービス |
 | `fsd` / `monorepo` / `python-monorepo` / `gluestack` / `shadcn-ui` / `drizzle` / `rls` / `supabase-config` | 本リポジトリの配置・規約 |
 | `debugging` / `dev-check` / `devenv-cicd` / `datetime` / `i18n` / `logger` / `seed` / `hey-api` / `storybook` / `pgtap` / `python-testing` / `maestro` / `langchain` / `fastapi` / `tanstack-query` / `nextjs` / `detailed-design` | 手順・規約 |
@@ -190,6 +201,7 @@ desktop-wire-signing               # Apple 署名/公証 + updater 鍵を Dopple
 | Database Schema | [`drizzle/README.md`](drizzle/README.md) |
 | Backend Python | [`backend-py/README.md`](backend-py/README.md) |
 | Edge Functions | [`supabase/functions/README.md`](supabase/functions/README.md) |
+| Cloudflare Workers | [`cloudflare/README.md`](cloudflare/README.md) |
 | Store release | [`docs/store/release-runbook.md`](docs/store/release-runbook.md) / [`docs/store/submission-checklist.md`](docs/store/submission-checklist.md) |
 | Mobile app update | [`docs/mobile/app-update-runbook.md`](docs/mobile/app-update-runbook.md) |
 | Desktop release | [`docs/desktop/release-runbook.md`](docs/desktop/release-runbook.md) |
@@ -204,6 +216,7 @@ desktop-wire-signing               # Apple 署名/公証 + updater 鍵を Dopple
 | Tables / RLS / Realtime publication / Migrations | `drizzle/schema/` / `drizzle/config/post-migration/` / `drizzle/migrations/` |
 | 非機密のローカル config | `env/<service>/.env.local`（`env/README.md`） |
 | シークレット・リモート値 | Doppler 一本（`doppler-set <KEY>`。`GITHUB_` / `SUPABASE_` / `VERCEL_` prefix 禁止） |
+| Cloudflare Workers（設定 / D1 マイグレーション / D1 の名前とローカル id） | `cloudflare/workers/<name>/cloudflare.config.ts` / `migrations/` / `package.json` の `cloudflare.d1` |
 | MCP 定義 | `.mcp.json` が正本。`.codex/config.toml` / `.cursor/mcp.json` は `mcp-sync` で生成 |
 | ストア掲載情報 / 課金商品 | `frontend/apps/mobile/{store,play,iap}.config.js` |
 | モバイルの推奨 / 強制アップデート方針（下限バージョン・ストア URL） | `app_release_policies`（`drizzle/schema/app-release-policies.ts`）。運用は `docs/mobile/app-update-runbook.md` |

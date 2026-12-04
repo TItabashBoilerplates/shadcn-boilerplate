@@ -1,17 +1,18 @@
 {
   "name": "@workspace/mobile",
-  "main": "expo-router/entry",
   "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "oxlint --deny-warnings --no-error-on-unmatched-pattern -c oxlint.config.mjs . --fix && eslint --no-config-lookup -c ../../tooling/eslint/compat.mjs src --max-warnings 0",
-    "lint:fsd": "oxlint --deny-warnings --no-error-on-unmatched-pattern -c oxlint.config.mjs . && eslint --no-config-lookup -c ../../tooling/eslint/compat.mjs src --max-warnings 0",
+    "lint": "vp lint --deny-warnings -c oxlint.config.mjs --fix .",
+    "lint:fsd": "vp lint --deny-warnings -c oxlint.config.mjs .",
     "type-check": "workspace-tsc --noEmit",
-    "lint:ci": "oxlint --deny-warnings --no-error-on-unmatched-pattern -c oxlint.config.mjs . && eslint --no-config-lookup -c ../../tooling/eslint/compat.mjs src --max-warnings 0"
+    "lint:ci": "vp lint --deny-warnings -c oxlint.config.mjs ."
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -57,10 +58,8 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "~19.3.0",
     "@workspace/tsc": "workspace:*",
-    "eslint": "^10.14.0",
     "onesignal-expo-plugin": "^2.8.0",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.5"
-  },
-  "private": true
+  }
 }

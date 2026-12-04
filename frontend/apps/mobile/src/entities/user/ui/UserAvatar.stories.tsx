@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { HStack } from '@workspace/native-ui/components'
+
 import { UserAvatar } from './UserAvatar'
 
 /**

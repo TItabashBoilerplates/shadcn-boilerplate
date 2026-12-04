@@ -21,8 +21,10 @@
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+
 import { sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+
 import type * as schema from '../../schema'
 import { appReleasePolicies } from '../../schema'
 

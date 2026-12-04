@@ -1,6 +1,8 @@
 import { LogIn } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+
 import { PasswordLoginForm, signInWithPassword } from '@/features/auth'
+
 import { AuthCard } from './AuthCard'
 
 /**

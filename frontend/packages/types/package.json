@@ -11,9 +11,7 @@
   },
   "scripts": {
     "generate": "bun run ../../scripts/generate-types.ts",
-    "type-check": "workspace-tsc --noEmit",
-    "lint:ci": "oxlint --no-error-on-unmatched-pattern .",
-    "lint": "oxlint --no-error-on-unmatched-pattern --fix ."
+    "type-check": "workspace-tsc --noEmit"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0"

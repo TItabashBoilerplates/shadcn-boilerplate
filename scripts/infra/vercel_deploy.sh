@@ -210,7 +210,7 @@ detect_project_name() {
 }
 
 # framework service の install / build は **service root から lockfile のある workspace ルートへ
-# 戻れていないと**必ずビルドが落ちる（service root 配下には lockfile も turbo.json も無い）。
+# 戻れていないと**必ずビルドが落ちる（service root 配下には lockfile も vite.config.ts も無い）。
 # 判定は「installCommand の `cd <dir>` の行き先に lockfile があるか」で行う（深さを決め打ちしない）。
 check_framework_service() {
   local name="$1" root="$2" install="$3" dest
@@ -285,19 +285,19 @@ require_services_vercel_json() {
 
 # モノレポでは vercel.json の buildCommand / installCommand が
 # **リポジトリルートまで戻れていないと必ずビルドが落ちる**（rootDirectory 配下には
-# lockfile も turbo.json も無い）。作る前に落とすのではなく、ここで落とす。
+# lockfile も vite.config.ts も無い）。作る前に落とすのではなく、ここで落とす。
 require_app_vercel_json() {
   local f="$PROJECT_ROOT/$APP_DIR/vercel.json"
   if [ "$MODE" = "services" ]; then require_services_vercel_json; return 0; fi
   [ -f "$f" ] || die "$(cat <<EOF
 $APP_DIR/vercel.json がありません。モノレポでは必須です（rootDirectory 配下には
-bun.lock も turbo.json も無いので、install / build をルートへ戻す必要がある）。
+bun.lock も vite.config.ts も無いので、install / build をルートへ戻す必要がある）。
 下記を $APP_DIR/vercel.json に置いてから再実行してください:
 
 {
   "\$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": $([ "$FRAMEWORK" = none ] && echo null || echo "\"$FRAMEWORK\""),
-  "buildCommand": "cd ../.. && turbo build --filter=<package-name>",
+  "buildCommand": "cd ../.. && node_modules/.bin/vp run --filter <package-name>... build",
   "installCommand": "cd ../.. && bun install",
   "outputDirectory": ".next"
 }

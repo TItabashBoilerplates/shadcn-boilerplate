@@ -182,7 +182,7 @@ import { queryClient, defaultOptions } from '@workspace/query'
 
 ## Code Style
 
-- **Linting & Formatting**: Biome
+- **Linting & Formatting**: Vite+（`vp lint` = Oxlint / `vp fmt` = Oxfmt。設定はルートの `.oxlintrc.json` / `.oxfmtrc.json`）
 - **Indentation**: 2 spaces
 - **Line Width**: 100 characters
 - **Quotes**: Single quotes

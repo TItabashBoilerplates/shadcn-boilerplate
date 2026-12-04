@@ -10,6 +10,7 @@
  */
 import { Button } from '@workspace/ui/components/button'
 import { useTranslations } from 'next-intl'
+
 import { useCookieConsent } from '../model/useCookieConsent'
 
 export function CookieConsentBanner() {

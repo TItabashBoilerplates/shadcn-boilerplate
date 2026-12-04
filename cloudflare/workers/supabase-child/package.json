@@ -1,0 +1,21 @@
+{
+  "name": "@cloudflare-workers/supabase-child",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "types": "cf workers types"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "jose": "^6.2.19"
+  },
+  "cloudflare": {
+    "d1": {
+      "name": "supabase-child-db",
+      "localId": "aec671c2-a304-44d0-ae94-f768230ed861"
+    }
+  }
+}

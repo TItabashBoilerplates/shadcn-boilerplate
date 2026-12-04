@@ -113,3 +113,15 @@ resource "github_actions_environment_variable" "supabase_project_ref" {
   #  .claude/rules/error-handling.md）。
   value = var.supabase_env_refs[each.key]
 }
+
+# Cloudflare Workers のデプロイ先アカウント（deploy-cloudflare.yml が vars.CLOUDFLARE_ACCOUNT_ID を読む）。
+# account id は API の URL に載る識別子で秘密ではない（API token が秘密）。上と同じ理由で variable。
+# 環境は cf の --mode で分ける（1 アカウントに mode ごとの Worker / D1 / R2）ので、repository 単位で 1 つ。
+# Cloudflare を使わない（platform に cloudflare が無い）プロジェクトでは空のまま（作らない）。
+resource "github_actions_variable" "cloudflare_account_id" {
+  count = var.cloudflare_account_id == "" ? 0 : 1
+
+  repository    = data.github_repository.this.name
+  variable_name = "CLOUDFLARE_ACCOUNT_ID"
+  value         = var.cloudflare_account_id
+}

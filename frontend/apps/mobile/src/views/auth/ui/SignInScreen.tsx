@@ -1,6 +1,7 @@
 import type { AuthResult } from '@/features/auth'
 import { SignInForm } from '@/features/auth'
 import { useI18n } from '@/shared/hooks'
+
 import { AuthScreen } from './AuthScreen'
 
 /** ログイン画面。審査担当者がここからメール + パスワードで入る */

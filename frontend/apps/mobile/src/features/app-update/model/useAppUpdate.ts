@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, type AppStateStatus } from 'react-native'
+
 import { fetchReleasePolicy } from '../api/fetchReleasePolicy'
 import { releasePolicyQuery } from '../api/releasePolicyQuery'
 import { readDismissedVersion, writeDismissedVersion } from '../lib/dismissal'

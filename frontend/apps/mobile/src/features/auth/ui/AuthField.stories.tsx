@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { View } from 'react-native'
+
 import { AuthField } from './AuthField'
 
 /**

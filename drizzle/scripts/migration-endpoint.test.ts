@@ -16,6 +16,7 @@
  * 出典: https://supabase.com/docs/guides/database/connecting-to-postgres
  */
 import { describe, expect, test } from 'bun:test'
+
 import { checkMigrationEndpoint, classifyEndpoint } from './migration-endpoint'
 
 const SESSION_POOLER =

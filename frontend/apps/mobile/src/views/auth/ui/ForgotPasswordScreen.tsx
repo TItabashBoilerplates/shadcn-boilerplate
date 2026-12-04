@@ -1,6 +1,7 @@
 import type { AuthResult } from '@/features/auth'
 import { ForgotPasswordForm } from '@/features/auth'
 import { useI18n } from '@/shared/hooks'
+
 import { AuthScreen } from './AuthScreen'
 
 /**

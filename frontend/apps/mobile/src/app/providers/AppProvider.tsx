@@ -4,7 +4,9 @@ import { NavigationDarkTheme, NavigationLightTheme } from '@workspace/native-ui/
 import { useColorScheme } from '@workspace/native-ui/hooks'
 import { PostHogProvider } from 'posthog-react-native'
 import type { PropsWithChildren } from 'react'
+
 import { posthog } from '@/shared/lib/analytics'
+
 import { AppUpdateGate } from './AppUpdateGate'
 import { OneSignalInitializer } from './OneSignalInitializer'
 

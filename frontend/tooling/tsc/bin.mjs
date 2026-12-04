@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
+
 import { resolveTsc } from './resolve.mjs'
 
 /** Every workspace and drizzle use the same pinned tsrs compiler. */

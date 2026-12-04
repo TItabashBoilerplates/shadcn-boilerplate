@@ -7,25 +7,22 @@
  * 読む側（release-paths / upload-release / publish-manifest / check-release-gate）は
  * 必ずここを使う。
  */
-import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
-export const TAURI_CONF_PATH = join(
-	REPO_ROOT,
-	"frontend/apps/desktop/src-tauri/tauri.conf.json",
-);
+export const TAURI_CONF_PATH = join(REPO_ROOT, 'frontend/apps/desktop/src-tauri/tauri.conf.json')
 
 export function readTauriConf() {
-	return JSON.parse(readFileSync(TAURI_CONF_PATH, "utf8"));
+  return JSON.parse(readFileSync(TAURI_CONF_PATH, 'utf8'))
 }
 
 export function readDesktopVersion() {
-	const conf = readTauriConf();
-	if (!conf.version) throw new Error("tauri.conf.json に version がありません");
-	return conf.version;
+  const conf = readTauriConf()
+  if (!conf.version) throw new Error('tauri.conf.json に version がありません')
+  return conf.version
 }
 
 /**
@@ -34,10 +31,9 @@ export function readDesktopVersion() {
  * （latest/ の旧名は残るが、以後は更新されなくなる）。
  */
 export function readDesktopProductName() {
-	const conf = readTauriConf();
-	if (!conf.productName)
-		throw new Error("tauri.conf.json に productName がありません");
-	return conf.productName;
+  const conf = readTauriConf()
+  if (!conf.productName) throw new Error('tauri.conf.json に productName がありません')
+  return conf.productName
 }
 
 /**
@@ -48,15 +44,15 @@ export function readDesktopProductName() {
  * 未設定なら落とす — 推測で別のホストへ配ってはならない。
  */
 export function readUpdaterEndpoint() {
-	const conf = readTauriConf();
-	const endpoints = conf.plugins?.updater?.endpoints ?? [];
-	const endpoint = endpoints[0];
-	if (typeof endpoint !== "string" || !endpoint.startsWith("https://")) {
-		throw new Error(
-			"tauri.conf.json の plugins.updater.endpoints が未設定です。" +
-				" `desktop-updater-keygen --supabase-url https://<ref>.supabase.co` で配線してください" +
-				"（docs/desktop/release-runbook.md）。",
-		);
-	}
-	return endpoint;
+  const conf = readTauriConf()
+  const endpoints = conf.plugins?.updater?.endpoints ?? []
+  const endpoint = endpoints[0]
+  if (typeof endpoint !== 'string' || !endpoint.startsWith('https://')) {
+    throw new Error(
+      'tauri.conf.json の plugins.updater.endpoints が未設定です。' +
+        ' `desktop-updater-keygen --supabase-url https://<ref>.supabase.co` で配線してください' +
+        '（docs/desktop/release-runbook.md）。'
+    )
+  }
+  return endpoint
 }

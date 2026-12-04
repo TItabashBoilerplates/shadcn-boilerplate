@@ -12,6 +12,7 @@
  */
 import { useAuth } from '@workspace/auth'
 import { useEffect, useRef } from 'react'
+
 import { identifyUser, resetUser } from './posthog'
 
 /**

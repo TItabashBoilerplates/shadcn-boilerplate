@@ -9,6 +9,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
+
 import type { AuthResult } from '@/features/auth'
 import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm } from '@/features/auth'
 import { useI18n } from '@/shared/hooks'

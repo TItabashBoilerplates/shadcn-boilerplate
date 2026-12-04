@@ -3,6 +3,7 @@
 import { Button } from '@workspace/ui/components/button'
 import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
+
 import { useRouter } from '@/shared/lib/i18n'
 
 interface ErrorProps {

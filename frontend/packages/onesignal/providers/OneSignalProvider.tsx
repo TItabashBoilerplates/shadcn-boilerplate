@@ -27,6 +27,7 @@
 import { clientLogger } from '@workspace/logger/client'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import OneSignal from 'react-onesignal'
+
 import type { OneSignalContextValue, OneSignalProviderProps } from '../types'
 
 const logger = clientLogger.child({ provider: 'OneSignal' })

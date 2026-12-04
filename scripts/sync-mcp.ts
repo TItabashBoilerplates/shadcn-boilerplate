@@ -24,129 +24,116 @@
 // Deno ランタイムで実行する（`deno run`）。非 Deno の TS サーバ向けに最小宣言を置く。
 // 実行時は本物の Deno グローバルが使われる。
 declare const Deno: {
-	cwd(): string;
-	readTextFileSync(path: string): string;
-	writeTextFileSync(path: string, data: string): void;
-	statSync(path: string): unknown;
-	mkdirSync(path: string, options: { recursive: boolean }): void;
-	errors: { NotFound: new (...args: never[]) => Error };
-};
+  cwd(): string
+  readTextFileSync(path: string): string
+  writeTextFileSync(path: string, data: string): void
+  statSync(path: string): unknown
+  mkdirSync(path: string, options: { recursive: boolean }): void
+  errors: { NotFound: new (...args: never[]) => Error }
+}
 
 type Server = {
-	type?: string;
-	command?: string;
-	args?: string[];
-	env?: Record<string, string>;
-	url?: string;
-	headers?: Record<string, string>;
-};
-type McpJson = { mcpServers?: Record<string, Server> };
+  type?: string
+  command?: string
+  args?: string[]
+  env?: Record<string, string>
+  url?: string
+  headers?: Record<string, string>
+}
+type McpJson = { mcpServers?: Record<string, Server> }
 
-const root = `${Deno.cwd()}/`; // devenv の mcp-sync が cd "$DEVENV_ROOT" 済み
-const read = (p: string) => Deno.readTextFileSync(root + p);
+const root = `${Deno.cwd()}/` // devenv の mcp-sync が cd "$DEVENV_ROOT" 済み
+const read = (p: string) => Deno.readTextFileSync(root + p)
 const fileExists = (p: string): boolean => {
-	try {
-		Deno.statSync(root + p);
-		return true;
-	} catch (error) {
-		if (error instanceof Deno.errors.NotFound) return false;
-		console.error(`MCP config: cannot inspect ${p}`);
-		throw error;
-	}
-};
+  try {
+    Deno.statSync(root + p)
+    return true
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) return false
+    console.error(`MCP config: cannot inspect ${p}`)
+    throw error
+  }
+}
 
-const isStdio = (s: Server): boolean => Boolean(s.command);
-const nonEmpty = (o?: Record<string, string>) =>
-	o && Object.keys(o).length > 0 ? o : undefined;
+const isStdio = (s: Server): boolean => Boolean(s.command)
+const nonEmpty = (o?: Record<string, string>) => (o && Object.keys(o).length > 0 ? o : undefined)
 const clean = <T extends Record<string, unknown>>(o: T): Partial<T> =>
-	Object.fromEntries(
-		Object.entries(o).filter(([, v]) => v !== undefined),
-	) as Partial<T>;
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>
 
 // ---- 形式別トランスフォーム ----
 function toCursor(s: Server) {
-	// Cursor は command→stdio / url→remote を推論。type は不要。
-	if (isStdio(s))
-		return clean({ command: s.command, args: s.args, env: nonEmpty(s.env) });
-	return clean({ url: s.url, headers: nonEmpty(s.headers) });
+  // Cursor は command→stdio / url→remote を推論。type は不要。
+  if (isStdio(s)) return clean({ command: s.command, args: s.args, env: nonEmpty(s.env) })
+  return clean({ url: s.url, headers: nonEmpty(s.headers) })
 }
 function toCodex(s: Server) {
-	if (isStdio(s))
-		return clean({
-			command: s.command,
-			args: s.args,
-			cwd: Deno.cwd(),
-			env: nonEmpty(s.env),
-		});
-	// Codex infers the transport from command/url. Claude's headers key is http_headers in Codex.
-	return clean({ url: s.url, http_headers: nonEmpty(s.headers) });
+  if (isStdio(s))
+    return clean({
+      command: s.command,
+      args: s.args,
+      cwd: Deno.cwd(),
+      env: nonEmpty(s.env),
+    })
+  // Codex infers the transport from command/url. Claude's headers key is http_headers in Codex.
+  return clean({ url: s.url, http_headers: nonEmpty(s.headers) })
 }
 
 // ---- JSON 書き出し（mcpServers のみ差し替え、他キーは保持）----
 function writeJsonMerge(path: string, mcpServers: Record<string, unknown>) {
-	let base: Record<string, unknown> = {};
-	if (fileExists(path)) {
-		try {
-			base = JSON.parse(read(path)) as Record<string, unknown>;
-		} catch (error) {
-			console.error(
-				`MCP config: cannot parse ${path}; refusing to overwrite it`,
-			);
-			throw error;
-		}
-	}
-	base.mcpServers = mcpServers;
-	Deno.writeTextFileSync(root + path, `${JSON.stringify(base, null, 2)}\n`);
+  let base: Record<string, unknown> = {}
+  if (fileExists(path)) {
+    try {
+      base = JSON.parse(read(path)) as Record<string, unknown>
+    } catch (error) {
+      console.error(`MCP config: cannot parse ${path}; refusing to overwrite it`)
+      throw error
+    }
+  }
+  base.mcpServers = mcpServers
+  Deno.writeTextFileSync(root + path, `${JSON.stringify(base, null, 2)}\n`)
 }
 
 // ---- TOML 書き出し（本ジェネレータが出す限定スキーマのみ対応）----
-const tomlStr = (s: string) => JSON.stringify(s).replace(/\u007f/g, "\\u007f");
-const tomlKey = (k: string) => (/^[A-Za-z0-9_-]+$/.test(k) ? k : tomlStr(k));
-const tomlArr = (a: string[]) => `[${a.map(tomlStr).join(", ")}]`;
+const tomlStr = (s: string) => JSON.stringify(s).replace(/\u007f/g, '\\u007f')
+const tomlKey = (k: string) => (/^[A-Za-z0-9_-]+$/.test(k) ? k : tomlStr(k))
+const tomlArr = (a: string[]) => `[${a.map(tomlStr).join(', ')}]`
 const tomlInline = (o: Record<string, string>) =>
-	`{ ${Object.entries(o)
-		.map(([k, v]) => `${tomlKey(k)} = ${tomlStr(v)}`)
-		.join(", ")} }`;
+  `{ ${Object.entries(o)
+    .map(([k, v]) => `${tomlKey(k)} = ${tomlStr(v)}`)
+    .join(', ')} }`
 
-function writeCodex(
-	path: string,
-	transformed: Record<string, Record<string, unknown>>,
-) {
-	let out =
-		"# 自動生成ファイル — 手動編集禁止（.claude/rules/auto-generated.md）。\n" +
-		"# 正本は リポジトリ root の .mcp.json。変更は .mcp.json を編集して `mcp-sync` を実行。\n" +
-		"# Codex は MCP 設定を TOML（[mcp_servers.*]）で読むため Claude の .mcp.json から投影している。\n\n";
-	for (const [name, s] of Object.entries(transformed)) {
-		out += `[mcp_servers.${tomlKey(name)}]\n`;
-		if (s.command) out += `command = ${tomlStr(s.command as string)}\n`;
-		if (s.args) out += `args = ${tomlArr(s.args as string[])}\n`;
-		if (s.cwd) out += `cwd = ${tomlStr(s.cwd as string)}\n`;
-		if (s.url) out += `url = ${tomlStr(s.url as string)}\n`;
-		if (s.env) out += `env = ${tomlInline(s.env as Record<string, string>)}\n`;
-		if (s.http_headers)
-			out += `http_headers = ${tomlInline(s.http_headers as Record<string, string>)}\n`;
-		out += "\n";
-	}
-	Deno.writeTextFileSync(root + path, out);
+function writeCodex(path: string, transformed: Record<string, Record<string, unknown>>) {
+  let out =
+    '# 自動生成ファイル — 手動編集禁止（.claude/rules/auto-generated.md）。\n' +
+    '# 正本は リポジトリ root の .mcp.json。変更は .mcp.json を編集して `mcp-sync` を実行。\n' +
+    '# Codex は MCP 設定を TOML（[mcp_servers.*]）で読むため Claude の .mcp.json から投影している。\n\n'
+  for (const [name, s] of Object.entries(transformed)) {
+    out += `[mcp_servers.${tomlKey(name)}]\n`
+    if (s.command) out += `command = ${tomlStr(s.command as string)}\n`
+    if (s.args) out += `args = ${tomlArr(s.args as string[])}\n`
+    if (s.cwd) out += `cwd = ${tomlStr(s.cwd as string)}\n`
+    if (s.url) out += `url = ${tomlStr(s.url as string)}\n`
+    if (s.env) out += `env = ${tomlInline(s.env as Record<string, string>)}\n`
+    if (s.http_headers)
+      out += `http_headers = ${tomlInline(s.http_headers as Record<string, string>)}\n`
+    out += '\n'
+  }
+  Deno.writeTextFileSync(root + path, out)
 }
 
 // ---- 実行 ----
-const source: McpJson = JSON.parse(read(".mcp.json"));
-const servers = source.mcpServers ?? {};
-const entries = Object.entries(servers);
+const source: McpJson = JSON.parse(read('.mcp.json'))
+const servers = source.mcpServers ?? {}
+const entries = Object.entries(servers)
 
-const map = (fn: (s: Server) => unknown) =>
-	Object.fromEntries(entries.map(([n, s]) => [n, fn(s)]));
+const map = (fn: (s: Server) => unknown) => Object.fromEntries(entries.map(([n, s]) => [n, fn(s)]))
 
-Deno.mkdirSync(`${root}.cursor`, { recursive: true });
-Deno.mkdirSync(`${root}.codex`, { recursive: true });
-writeJsonMerge(".cursor/mcp.json", map(toCursor));
-writeCodex(
-	".codex/config.toml",
-	map(toCodex) as Record<string, Record<string, unknown>>,
-);
+Deno.mkdirSync(`${root}.cursor`, { recursive: true })
+Deno.mkdirSync(`${root}.codex`, { recursive: true })
+writeJsonMerge('.cursor/mcp.json', map(toCursor))
+writeCodex('.codex/config.toml', map(toCodex) as Record<string, Record<string, unknown>>)
 
 console.log(
-	`✅ mcp-sync: ${entries.length} servers (${entries.map(([n]) => n).join(", ")}) ` +
-		`→ .cursor/mcp.json, .codex/config.toml`,
-);
+  `✅ mcp-sync: ${entries.length} servers (${entries.map(([n]) => n).join(', ')}) ` +
+    `→ .cursor/mcp.json, .codex/config.toml`
+)

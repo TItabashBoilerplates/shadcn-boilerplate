@@ -1,0 +1,131 @@
+name: Deploy Cloudflare Workers
+
+# cloudflare/workers/* を配送する。手順の正本は cloudflare/scripts/worker.ts（deploy-cloudflare script）:
+#   D1 を名前で解決（無ければ作成）→ マイグレーション → cf build --mode <env> → cf deploy --prebuilt
+# 規約: .claude/rules/cloudflare.md / 分担: .claude/rules/platform.md / 手順: .claude/skills/cloudflare-stack/
+#
+# 環境の分け方は cf 公式の modes（Wrangler の env.<NAME> の後継）: GitHub Environment 名（production /
+# staging / dev）をそのまま --mode に渡し、1 つのアカウントに mode ごとの Worker / D1 / R2 を置く
+# （production は素の名前、それ以外は -<mode>。cloudflare/scripts/deploy-target.ts）。
+#
+# ⚠️ マイグレーションはコードより先に適用される。古いコードが動いている間にも適用されるので、
+#    追加のみ（後方互換）で書くこと。
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/deploy-cloudflare.yml"
+  push:
+    branches: [main, staging, develop]
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/deploy-cloudflare.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "対象環境（手動実行時）"
+        type: choice
+        options: [dev, staging, production]
+        default: dev
+
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: devenv shell bash -- -e {0}
+
+jobs:
+  # PR: 資格情報なしで build と deploy --dry-run が通ることだけを確かめる（リソースは作らない）。
+  dry-run:
+    if: github.event_name == 'pull_request'
+    name: deploy:cloudflare (dry-run)
+    runs-on: ubuntu-latest
+    env:
+      # GitHub Environment 名 = cf の --mode（production / staging / dev）
+      DEPLOY_MODE: >-
+        ${{ github.event_name == 'workflow_dispatch' && inputs.environment
+          || (github.ref == 'refs/heads/main' && 'production')
+          || (github.ref == 'refs/heads/staging' && 'staging')
+          || 'dev' }}
+      DOPPLER_SKIP: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            keep-outputs = true
+            keep-env-derivations = true
+      - uses: cachix/cachix-action@v17
+        with:
+          name: devenv
+      - uses: ./.github/actions/install-devenv
+      - name: Dry-run every Worker
+        # supabase-child はデプロイ先の mode で SUPABASE_URL を要求する。dry-run なので固定のダミーでよい。
+        # job の env に書くと devenv の enterShell が読む env/backend/.env.* の同名定義に上書きされるので、
+        # shell に入った後（ここ）で export する。deploy ジョブも同じ理由。
+        run: |
+          export SUPABASE_URL=https://dry-run.supabase.co
+          for worker in $(node cloudflare/scripts/worker.ts list); do
+            echo "::group::${worker}"
+            deploy-cloudflare "$worker" --mode production --dry-run
+            echo "::endgroup::"
+          done
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    name: deploy:cloudflare
+    runs-on: ubuntu-latest
+    environment: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.environment
+        || (github.ref == 'refs/heads/main' && 'production')
+        || (github.ref == 'refs/heads/staging' && 'staging')
+        || 'dev' }}
+    env:
+      # 非機密の識別子。Terraform が repository の Actions variable として書く（env-naming.md §3.1）。
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # secret は Doppler（dev/stg/prd）→ GitHub Actions の sync で届く。
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # 子システム（supabase-child）が JWKS を引く親の URL。ref は公開値（deploy-supabase.yml と同じ variable）。
+      SUPABASE_PROJECT_REF_FOR_WORKERS: ${{ vars.SUPABASE_PROJECT_REF }}
+      DOPPLER_SKIP: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            keep-outputs = true
+            keep-env-derivations = true
+      - uses: cachix/cachix-action@v17
+        with:
+          name: devenv
+      - uses: ./.github/actions/install-devenv
+
+      # 欠けていると「成功したように見えて何も届かない」か、別アカウントに配る。ここで止める。
+      # account id は識別子なので表示してよい。API token は絶対に表示しない。
+      - name: Verify deploy target resolved
+        run: |
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::error::Actions variable CLOUDFLARE_ACCOUNT_ID がありません（Terraform の cloudflare_account_id）。"
+            exit 1
+          fi
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::GitHub Environment に secret CLOUDFLARE_API_TOKEN がありません。Doppler の該当 config に投入し、GitHub への sync を確認してください。"
+            exit 1
+          fi
+          echo "✓ account=${CLOUDFLARE_ACCOUNT_ID}"
+
+      - name: Deploy every Worker
+        run: |
+          if [ -n "${SUPABASE_PROJECT_REF_FOR_WORKERS:-}" ]; then
+            export SUPABASE_URL="https://${SUPABASE_PROJECT_REF_FOR_WORKERS}.supabase.co"
+          fi
+          for worker in $(node cloudflare/scripts/worker.ts list); do
+            echo "::group::${worker}"
+            deploy-cloudflare "$worker" --mode "$DEPLOY_MODE"
+            echo "::endgroup::"
+          done

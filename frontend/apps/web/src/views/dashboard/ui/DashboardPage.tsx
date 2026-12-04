@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from '@workspace/ui/components/card'
 import type { ReactNode } from 'react'
+
 import { AuthStatus } from '@/widgets/auth-status'
 
 interface DashboardPageProps {

@@ -1,4 +1,5 @@
 import { Box, SafeAreaView } from '@workspace/native-ui/components'
+
 import { UpdatePrompt } from './UpdatePrompt'
 
 /**
