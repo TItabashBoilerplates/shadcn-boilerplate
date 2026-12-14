@@ -3,7 +3,7 @@
 ## 結論
 
 - `cloudflare/` を独立した Bun workspace として追加（frontend の外。デプロイ単位・ランタイムが別のため）。
-- CLI は **`cf`（`cf@1.0.0-rc.7`）**。設定は `cloudflare.config.ts`（`defineConfig(({ mode }) => ...)`）。
+- CLI は **`cf`（`cf@1.1.0`）**。設定は `cloudflare.config.ts`（`defineConfig(({ mode }) => ...)`）。
   Wrangler の設定ファイルは置かない。ログは `cf observability tail`、secret は `cf workers secrets`。
 - `cf init` の Vite+ ツールチェーンは使わず、リポジトリの toolchain（oxlint / biome / tsrs / vitest）に揃えた。
 - テストは `@cloudflare/vitest-plugin`（vitest 5）で workerd 上。
@@ -25,7 +25,7 @@
 | D1: 10GB/DB（Free 500MB）、DB 数 Paid 1,000,000（100,000 まで込み、超過 $0.10/月）、binding 約 5,000/Worker、クエリ 1,000/呼び出し（Free 50） | https://developers.cloudflare.com/d1/platform/limits/ |
 | D1 は per-user / per-tenant の小さな DB への水平分割を前提に設計 | https://developers.cloudflare.com/d1/reference/faq/ |
 | Workers for Platforms では User Worker ごとに専用 D1 を binding できる | https://developers.cloudflare.com/cloudflare-for-platforms/workers-for-platforms/configuration/bindings/ |
-| `ws` < 8.23.0 に脆弱性（GHSA-37g9-w4hg-h9qr）。cf rc.7 が古い miniflare を固定 → `overrides` で 8.23.1 | `bun audit` |
+| `ws` < 8.23.0 に脆弱性（GHSA-37g9-w4hg-h9qr）。@cloudflare/vite-plugin rc.9 が古い miniflare（beta）を固定 → `overrides` で 8.23.1 | `bun audit` |
 
 ## 設計判断
 

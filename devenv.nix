@@ -1425,7 +1425,7 @@ in
         bun audit
       '';
     };
-    # cf CLI の rc が古い ws を固定しているため cloudflare/package.json の overrides で上げている。
+    # @cloudflare/vite-plugin の rc が古い miniflare（ws を固定）を使うため cloudflare/package.json の overrides で上げている。
     "security:audit-cloudflare" = {
       exec = ''
         cd "$DEVENV_ROOT/cloudflare"

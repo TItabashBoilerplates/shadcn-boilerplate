@@ -31,11 +31,13 @@ export class Counter extends Agent<Cloudflare.Env, CounterState> {
   }
 }
 
-export default {
+const handler: ExportedHandler<Cloudflare.Env> = {
   // /agents/<agent-name>/<instance-name> を該当 Agent へ振り分ける。
   // 認証が要るなら routeAgentRequest の onBeforeConnect / onBeforeRequest で検証する
   // （親が Supabase なら supabase-child の verifySupabaseToken と同じ方式）
-  async fetch(request, env) {
+  async fetch(request, env): Promise<Response> {
     return (await routeAgentRequest(request, env)) ?? new Response('Not found', { status: 404 })
   },
-} satisfies ExportedHandler<Cloudflare.Env>
+}
+
+export default handler
