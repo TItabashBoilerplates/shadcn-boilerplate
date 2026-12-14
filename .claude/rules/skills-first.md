@@ -45,6 +45,7 @@
 | ログイン / サインアップ / 認証を作る / OTP / マジックリンク / パスワード再設定 / メールアドレス変更 / アカウント設定画面 | **まず `.claude/rules/auth.md`**（Mobile はメール+パスワード必須・OTP のみ禁止、再設定導線は必須）+ `mobile-uiux`（入力属性・キーボード回避）+ `supabase` |
 | フォーム / 入力欄を作る / `TextInput` / `<input>` / `<textarea>` を足す / 検索バー / チャット入力 / 設定画面 / モバイル画面全般 / レスポンシブ / 「入力欄がキーボードに隠れる」「送信ボタンが押せない」「1 回目のタップが効かない」「Android だけ挙動が違う」「下部バーがキーボードの裏に入る」「小さくてタップしづらい」「セーフエリアがおかしい」 | **`mobile-uiux`（自作。正本）** + `.claude/rules/mobile-uiux.md` + `.claude/rules/form-controls.md`。Mobile は `gluestack`、Web は `shadcn` も併せて起動 |
 | Cloudflare / Workers / D1 / R2 / KV / Durable Objects / エッジで動かす / 子システム / Supabase と Cloudflare の分担 / Cloudflare だけで安く速く出す / テナントごとに DB / `cf` CLI | **まず `.claude/rules/platform.md`**（`PROJECT.md` の `platform` で置き場が決まる）+ `cloudflare-stack`（自作）+ `cloudflare` / `workers-best-practices` / `cf-cli`。状態を持つ処理は `durable-objects` / `agents-sdk`、Web を載せるなら `frameworks-on-cloudflare` / `nextjs-on-cloudflare` |
+| 独自ドメインを取る / ドメインの空き確認 / 年間◯円以下のドメイン / Worker にカスタムドメインを付ける / 公開 URL を決める | `cloudflare-domain`（自作。Registrar API・購入は承認制）+ `cloudflare-stack` |
 | MCP サーバ (Edge Functions) / BYO MCP / Streamable HTTP / Hono MCP | `edge-functions-mcp` |
 | Next.js / App Router / Server Components / Cache | `nextjs`, `next-best-practices`, `next-cache-components`, `next-upgrade` |
 | Drizzle / スキーマ / マイグレーション | `drizzle` |

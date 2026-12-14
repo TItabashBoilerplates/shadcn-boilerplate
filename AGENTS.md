@@ -187,6 +187,7 @@ cf <...>                           # cf CLI（Wrangler は使わない）→ .cl
 | `tauri` | デスクトップ（`apps/desktop`）の実装（IPC / capabilities / CSP / Linux 依存） |
 | `desktop-release` | デスクトップの Web 配布と自動更新。**署名鍵と endpoint は永続**（間違えると配布済みが更新不能） |
 | `edge-functions-mcp` | Edge Functions 上の MCP サーバ |
+| `cloudflare-domain` | Cloudflare Registrar API で独自ドメインを検索・購入し Worker に紐づける（**購入は課金・返金不可。承認制**） |
 | `cloudflare-stack` | `cloudflare/workers/*` の雛形・dev / deploy・Supabase 親 × Cloudflare 子の配線・テナントごとの D1（公式 `cloudflare` / `cf-cli` / `workers-best-practices` と併用） |
 | `onesignal` / `livekit` / `fal` | 公式 Skill が無い外部サービス |
 | `fsd` / `monorepo` / `python-monorepo` / `gluestack` / `shadcn-ui` / `drizzle` / `rls` / `supabase-config` | 本リポジトリの配置・規約 |

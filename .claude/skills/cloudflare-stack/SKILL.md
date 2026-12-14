@@ -70,6 +70,8 @@ cf d1 raw <localId> --sql "SELECT 1" --local   # Worker のディレクトリで
 
 ## 4. デプロイ
 
+独自ドメインの取得とカスタムドメイン（`worker.domains`）への紐づけは `cloudflare-domain` Skill。
+
 | 場面 | 経路 |
 |---|---|
 | PR | `deploy-cloudflare.yml` が全 Worker を `deploy-cloudflare <name> --mode production --dry-run`（資格情報不要） |
