@@ -182,6 +182,7 @@ cf <...>                           # cf CLI（Wrangler は使わない）→ .cl
 | `ai-usage-metering` | LLM / 生成 AI を呼ぶコードは使用量イベントの記録とセット。集計軸・単価表・円換算は後から変えられない |
 | `mobile-uiux` | キーボード回避・セーフエリア・入力属性・タップ標的の正本 |
 | `app-update` | 推奨 / 強制アップデート。**誤発動すると全ユーザーが起動不能になり復旧手段が無い**。フェイルオープンが不変条件 |
+| `verification-mode` | 検証モード（検証フラグの付いたアカウントの決済だけ Stripe テストモード / ストア Sandbox）。**決済のコードを書く前に読む**。キーを読むのは 1 か所 |
 | `mobile-release` / `store-screenshots` | EAS リリース（アップロード後の配布・審査提出・ロールアウトまで）/ ストア掲載画像 |
 | `vercel-deploy` | Vercel 連携とデプロイ。Docker コンテナが「READY なのに 500」になる 2 大原因 |
 | `tauri` | デスクトップ（`apps/desktop`）の実装（IPC / capabilities / CSP / Linux 依存） |
@@ -220,6 +221,7 @@ cf <...>                           # cf CLI（Wrangler は使わない）→ .cl
 | Cloudflare Workers（設定 / D1 マイグレーション / D1 の名前とローカル id） | `cloudflare/workers/<name>/cloudflare.config.ts` / `migrations/` / `package.json` の `cloudflare.d1` |
 | MCP 定義 | `.mcp.json` が正本。`.codex/config.toml` / `.cursor/mcp.json` は `mcp-sync` で生成 |
 | ストア掲載情報 / 課金商品 | `frontend/apps/mobile/{store,play,iap}.config.js` |
+| 検証モード（検証フラグ・課金環境とキーの解決） | `drizzle/schema/account-flags.ts` / `supabase/functions/shared/billing/environment.ts`。付け外しは `verification-flag`。設計は `docs/designs/verification-mode.md` |
 | モバイルの推奨 / 強制アップデート方針（下限バージョン・ストア URL） | `app_release_policies`（`drizzle/schema/app-release-policies.ts`）。運用は `docs/mobile/app-update-runbook.md` |
 | デスクトップ配布物のパス規約 | `scripts/desktop/release-paths.mjs`（Web の `/download` と CI が共有。テストが一致を固定） |
 | デスクトップの版 / 配布 endpoint / 更新の公開鍵 | `frontend/apps/desktop/src-tauri/tauri.conf.json`（版は `package.json` / `Cargo.toml` とも一致） |

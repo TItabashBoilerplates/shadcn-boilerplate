@@ -67,6 +67,7 @@
 | 状態管理 / 取得 (web) | `data-fetching` |
 | 状態管理 / 取得 (mobile) | `native-data-fetching` |
 | Better Auth | `better-auth-best-practices`, `email-and-password-best-practices`, `two-factor-authentication-best-practices`, `organization-best-practices`, `better-auth-security-best-practices`, `create-auth-skill`, `Better Auth Best Practices` |
+| **検証モード / 検証フラグ / 決済のデバッグ / 本番でテスト決済したい / Sandbox 購入を試す / Stripe のキー・Webhook 署名鍵を読む / 課金の Webhook を書く** | **`verification-mode`（自作。決済のコードを足すなら常に対象）** + 各決済の Skill。設計は `docs/designs/verification-mode.md` |
 | Stripe / 決済 / サブスク | `stripe-integration`, `stripe-best-practices`, `stripe-docs`, `upgrade-stripe` |
 | モバイル課金 / アプリ内課金 / IAP / paywall / RevenueCat | `revenuecat`, `integrate-revenuecat`, `create-revenuecat-project`, `revenuecat-paywall`, `revenuecat-purchase-flow`, `revenuecat-entitlements-gate`, `revenuecat-identify-user`, `revenuecat-testing-setup`, `revenuecat-troubleshoot` |
 | モバイル課金 / Adapty | `adapty-cli` |
