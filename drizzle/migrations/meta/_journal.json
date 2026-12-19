@@ -15,6 +15,13 @@
       "when": 1788670215299,
       "tag": "0001_wooden_kulan_gath",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797672034737,
+      "tag": "0002_pale_groot",
+      "breakpoints": true
     }
   ]
 }

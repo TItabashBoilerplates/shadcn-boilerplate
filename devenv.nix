@@ -2232,6 +2232,21 @@ in
     # ---------- Drizzle ----------
     "drizzle-push"     = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr push''; description = "Drizzle: push schema (no migration file)"; };
     "drizzle-studio"   = { exec = ''cd "$DEVENV_ROOT/drizzle" && exec nr studio''; description = "Drizzle Studio (GUI)"; };
+    # 検証モード（検証フラグ）の付け外し: on / off <email> --reason "..." / list。
+    # 接続先の渡し方は db:migrate-deploy と同じ（リモートは MIGRATE_POSTGRES_URL。enterShell が
+    # POSTGRES_URL をローカルへ上書きするため）。本番・staging への実行はユーザー承認が要る。
+    # → .claude/skills/verification-mode/
+    "verification-flag" = {
+      exec = ''
+        set -euo pipefail
+        if [ -n "''${MIGRATE_POSTGRES_URL:-}" ]; then
+          export POSTGRES_URL="$MIGRATE_POSTGRES_URL"
+        fi
+        cd "$DEVENV_ROOT/drizzle"
+        exec bun run scripts/verification-flag.ts "$@"
+      '';
+      description = "Verification mode (sandbox billing) on/off for an account";
+    };
     "drizzle-validate" = { exec = ''cd "$DEVENV_ROOT/drizzle" && nr check''; description = "Drizzle: schema validate"; };
 
     # ---------- Storybook standalone ----------
